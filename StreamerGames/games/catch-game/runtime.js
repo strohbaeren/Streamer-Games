@@ -56,7 +56,7 @@ function renderActivities() {
 }
 
 async function fetchHelixUsers(userIds) {
-    const ids = [...new Set((userIds || []).map((id) => String(id || '').trim()).filter((id) => /^\\d+$/.test(id)))];
+    const ids = [...new Set((userIds || []).map((id) => String(id || '').trim()).filter((id) => /^\d+$/.test(id)))];
     const missing = ids.filter((id) => !twitchUsers.has(id) && !pendingTwitchUserIds.has(id));
     if (!helixToken || !twitchClientId || missing.length === 0) return;
     for (let start = 0; start < missing.length; start += 100) {
@@ -142,7 +142,7 @@ async function fetchCurrentViewer() {
     } catch (error) {
         console.warn('Catch Game could not identify the current Twitch viewer:', error);
         const linkedId = String(window.Twitch?.ext?.viewer?.id || '');
-        if (/^\\d+$/.test(linkedId)) {
+        if (/^\d+$/.test(linkedId)) {
             viewerTwitchId = linkedId;
             viewerId = linkedId;
             fetchHelixUsers([linkedId]).then(() => {
@@ -319,7 +319,7 @@ if (window.Twitch && window.Twitch.ext) {
         helixToken = String(auth?.helixToken || '');
         twitchClientId = String(auth?.clientId || '');
         const linkedId = String(window.Twitch?.ext?.viewer?.id || '');
-        viewerTwitchId = /^\\d+$/.test(linkedId) ? linkedId : '';
+        viewerTwitchId = /^\d+$/.test(linkedId) ? linkedId : '';
         viewerId = viewerTwitchId;
         if (viewerTwitchId && !selectedProfileId) selectedProfileId = viewerTwitchId;
         fetchCurrentViewer();
