@@ -60,6 +60,10 @@ const activities = [
         mutation: "Celestial",
         type: "special",
         time: "5 min ago"
+    },
+    {
+        catcher: "Moonlight", target: "PlayerOne", rarity: 0,
+        mutation: null, type: "failed", time: "6 min ago"
     }
 ];
 
@@ -108,6 +112,7 @@ tabs.forEach((tab) => {
 const activityList = document.getElementById("activity-list");
 const mutationFilter = document.getElementById("mutation-filter");
 const rarityFilter = document.getElementById("rarity-filter");
+const failedCatchFilter = document.getElementById("failed-catch-filter");
 
 function getActivityMutations(activity) {
     // New activity records use an array so every mutation can be shown.
@@ -121,6 +126,7 @@ function getActivityMutations(activity) {
 
 function displayFeed() {
     const mutationsOnly = mutationFilter.checked;
+    const hideFailedCatches = failedCatchFilter.checked;
 
     const minimumRarity = Math.max(
         1,
@@ -128,6 +134,7 @@ function displayFeed() {
     );
 
     const visibleActivities = activities.filter((activity) => {
+        if (activity.type === "failed") return !hideFailedCatches;
         if (mutationsOnly && getActivityMutations(activity).length === 0) {
             return false;
         }
@@ -156,8 +163,13 @@ function displayFeed() {
     visibleActivities.forEach((activity) => {
         const item = document.createElement("div");
 
-        item.className = "activity-item";
+        item.className = `activity-item${activity.type === "failed" ? " failed-activity" : ""}`;
 
+        if (activity.type === "failed") {
+            item.innerHTML = `<div class="activity-copy"><div class="activity-main"><strong>${activity.catcher}</strong><span> failed to catch </span><strong>${activity.target}</strong></div><p class="activity-meta"><span>FAILED CATCH</span></p></div><span class="activity-time">${activity.time}</span>`;
+            activityList.appendChild(item);
+            return;
+        }
         const rarityText = `1 / ${activity.rarity.toLocaleString()}`;
         const mutations = getActivityMutations(activity);
         const mutationText = mutations.map((mutation) => {
@@ -187,6 +199,7 @@ function displayFeed() {
 }
 
 mutationFilter.addEventListener("change", displayFeed);
+failedCatchFilter.addEventListener("change", displayFeed);
 rarityFilter.addEventListener("input", displayFeed);
 
 // =========================================
