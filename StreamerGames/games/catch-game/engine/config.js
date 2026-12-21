@@ -24,7 +24,7 @@
     useHighestBadgeOnly: true,
     traitRollTiers: Object.freeze([
       Object.freeze({ name: 'Common', chance: 50, traits: ['Prismatic', 'Golden Soul'] }),
-      Object.freeze({ name: 'Uncommon', chance: 25, traits: ['Celestial Blooldine', 'Blessed'] }),
+      Object.freeze({ name: 'Uncommon', chance: 25, traits: ['Celestial Bloodline', 'Blessed'] }),
       Object.freeze({ name: 'Rare', chance: 15, traits: ['Voidborn', 'Elusive'] }),
       Object.freeze({ name: 'Epic', chance: 7, traits: ['Unstable'] }),
       Object.freeze({ name: 'Legendary', chance: 2.5, traits: ['Legendary'] }),
