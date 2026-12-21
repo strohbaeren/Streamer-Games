@@ -126,6 +126,19 @@
     return Math.min(level, Number.MAX_SAFE_INTEGER);
   }
 
+  function getConfiguredMutationLuck(level, progressionRows) {
+    const targetLevel = Math.max(1, Math.floor(Number(level) || 1));
+    if (!Array.isArray(progressionRows) || progressionRows.length < 10) {
+      throw new Error('A complete catcherProgression table is required.');
+    }
+    const row = progressionRows.find(entry => Number(entry?.level) === targetLevel);
+    if (!row || !Number.isFinite(Number(row.catches)) || !Number.isFinite(Number(row.mutationLuck)) ||
+        Number(row.catches) < 0 || Number(row.mutationLuck) < 0) {
+      throw new Error('The requested catcher progression level is missing or invalid.');
+    }
+    return Number(row.mutationLuck);
+  }
+
   function getCatchesRequiredForLevel(level) {
     const target = Math.max(1, Math.floor(Number(level) || 1));
     if (target <= 10) return DEFAULT_REQUIREMENTS[target - 1];
