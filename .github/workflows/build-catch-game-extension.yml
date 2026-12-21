@@ -1,0 +1,36 @@
+name: Build Catch Game Twitch Extension package
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "StreamerGames/games/catch-game/**"
+      - ".github/workflows/build-catch-game-extension.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package-extension:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Build Twitch upload ZIP
+        run: |
+          mkdir -p dist
+          zip -j dist/CatchGame_Twitch_Extension.zip \
+            StreamerGames/games/catch-game/index.html \
+            StreamerGames/games/catch-game/game.js \
+            StreamerGames/games/catch-game/runtime.js \
+            StreamerGames/games/catch-game/styles.css \
+            StreamerGames/games/catch-game/live.html \
+            StreamerGames/games/catch-game/live.js
+      - name: Upload extension ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: CatchGame-Twitch-Extension
+          path: dist/CatchGame_Twitch_Extension.zip
+          if-no-files-found: error
+          retention-days: 90
