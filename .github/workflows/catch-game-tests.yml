@@ -1,0 +1,27 @@
+name: Catch Game tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "StreamerGames/games/catch-game/**"
+      - "package.json"
+      - ".github/workflows/catch-game-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  catch-game-tests:
+    name: Catch Game engine tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Catch Game tests
+        run: npm test

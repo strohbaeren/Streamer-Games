@@ -192,6 +192,7 @@
     normalizeModerator,
     getCatcherLevel,
     getCatchesRequiredForLevel,
+    getConfiguredMutationLuck,
     getProgressToNextLevel,
     recordSuccessfulCatch
   });
