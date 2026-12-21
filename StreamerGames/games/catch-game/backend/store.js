@@ -10,12 +10,17 @@ function clone(value) {
   return value == null ? value : JSON.parse(JSON.stringify(value));
 }
 
-function validateId(value, label) {
+function validateChannelId(value) {
   const id = String(value ?? "");
-  if (!/^\\d{1,32}$/.test(id)) throw new TypeError(`A valid Twitch ${label} is required.`);
+  if (!/^\d{1,32}$/.test(id)) throw new TypeError("A valid Twitch channel ID is required.");
   return id;
 }
 
+function validatePlayerId(value) {
+  const id = String(value ?? "");
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) throw new TypeError("A valid Twitch player ID is required.");
+  return id;
+}
 function createEmptyStore() {
   return { version: STORE_VERSION, channels: {} };
 }
