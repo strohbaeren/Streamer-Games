@@ -41,3 +41,20 @@ test("viewer page receives updates directly from Twitch Extension PubSub", () =>
     assert.equal(existsSync(new URL("live.js", base)), false);
     assert.equal(existsSync(new URL("live.html", base)), false);
 });
+
+
+test("broadcaster branding settings are included and remain configuration-only", () => {
+    const configHtml = read("config.html");
+    const configJs = read("config.js");
+    const runtime = read("runtime.js");
+    const game = read("game.js");
+    const styles = read("styles.css");
+    assert.match(configHtml, /config\.js/);
+    assert.match(configJs, /configuration\.set\("broadcaster"/);
+    assert.match(runtime, /configuration\?\.onChanged/);
+    assert.match(game, /applyBranding\(config\)/);
+    assert.match(game, /mutation-effects/);
+    assert.match(styles, /mutation-effect\.mutation-celestial/);
+    assert.doesNotMatch(read("index.html"), /CHANNEL GAME WORLD/);
+    assert.doesNotMatch(read("video_component.html"), /CHANNEL GAME WORLD/);
+});
