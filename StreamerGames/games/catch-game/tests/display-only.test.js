@@ -21,8 +21,8 @@ test("viewer runtime only listens for broadcaster PubSub messages", () => {
     assert.doesNotMatch(runtime, /fetch\(|XMLHttpRequest|new WebSocket/i);
     assert.doesNotMatch(runtime, /calculateDifficulty|rollMutation|executeCatch|catchChance/i);
     assert.match(runtime, /DecompressionStream/);
-    assert.equal(existsSync(new URL("../engine/core.js", base)), false);
-    assert.equal(existsSync(new URL("../backend/server.js", base)), false);
+    assert.equal(existsSync(new URL("engine/core.js", base)), false);
+    assert.equal(existsSync(new URL("backend/server.js", base)), false);
 });
 
 test("viewer UI tells users to issue commands in Twitch chat", () => {
