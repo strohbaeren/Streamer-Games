@@ -22,6 +22,7 @@ function createExtensionServer(options = {}) {
       path.join(__dirname, "data", "catch-game.json")
   });
   const cooldowns = new Map();
+  const helixFetch = options.fetchImpl || fetch;
 
   function send(response, status, body) {
     response.writeHead(status, {
@@ -80,7 +81,7 @@ function createExtensionServer(options = {}) {
     if (lookup.id) params.set("id", String(lookup.id));
     if (lookup.login) params.set("login", String(lookup.login).replace(/^@/, "").toLowerCase());
     const url = "https://api.twitch.tv/helix/users" + (params.size ? "?" + params.toString() : "");
-    const result = await fetch(url, {
+    const result = await helixFetch(url, {
       headers: { Authorization: "Bearer " + helixToken, "Client-Id": clientId }
     });
     if (!result.ok) {
