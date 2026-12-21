@@ -1,0 +1,45 @@
+# Catch Game Extension Backend (EBS)
+
+This is the first server-side foundation for the Twitch Video Component.
+
+## Requirements
+
+- Node.js 20 or newer
+- The Extension Client ID from Twitch Extension Manager
+- The active Twitch Extension Secret from Extension Manager (base64-encoded)
+
+## Run locally
+
+PowerShell:
+
+```powershell
+$env:TWITCH_EXTENSION_CLIENT_ID = "your-extension-client-id"
+$env:TWITCH_EXTENSION_SECRET = "your-base64-extension-secret"
+$env:PORT = "8080"
+node StreamerGames/games/catch-game/backend/server.js
+```
+
+Then open `http://localhost:8080/health`. The authenticated endpoint is
+`GET /v1/session` with `Authorization: Bearer <Twitch Extension JWT>`.
+
+Optional CORS allowlist:
+`EXTENSION_ALLOWED_ORIGINS=https://your-extension-host.example`
+(use a comma-separated list for multiple exact origins). When the list is empty,
+requests without an Origin header are allowed for local server-to-server tests,
+but browser cross-origin requests are not granted CORS access.
+
+## Security
+
+- The extension secret is read only from the server environment; never put it in
+  frontend JavaScript, Git, or a public hosting setting.
+- Every session request verifies the JWT signature, HS256 algorithm, expiry,
+  issue time, extension audience, channel ID, role, and viewer identity.
+- The frontend's opaque user ID is not a substitute for a Twitch user ID. The
+  eventual player store must support anonymous/opaque identities until viewers
+  grant a full identity, if applicable.
+- Responses are marked `no-store`.
+- This initial slice intentionally exposes identity only. Game actions and
+  persistent storage are added after the server authentication boundary is
+  established and tested.
+
+Twitch reference: https://dev.twitch.tv/docs/extensions/building/
