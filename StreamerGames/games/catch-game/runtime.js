@@ -11,8 +11,10 @@ const state = {
 };
 
 const pendingSnapshots = new Map();
+const liveEvents = [];
 let viewerId = "";
 let selectedProfileId = "";
+let selectedCollectionProfileId = "";
 
 function parseMessage(message) {
     if (typeof message === "string") {
@@ -30,10 +32,21 @@ function toActivity(event) {
         rarity: Number(event.rarity || 0),
         mutations: Array.isArray(event.mutations) ? event.mutations : [],
         type: event.type || "catch",
+        eventId: [event.type || "catch", event.catcherId || event.catcher || "", event.targetId || event.target || "", event.occurredAtUtc || ""].join("|"),
+        occurredAtUtc: event.occurredAtUtc || "",
         time: occurred && !Number.isNaN(occurred.getTime())
             ? occurred.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
             : "Recently"
     };
+}
+
+function renderActivities() {
+    const mergedEvents = new Map();
+    [...state.events.map(toActivity), ...liveEvents].forEach((activity) => {
+        const key = activity.eventId || [activity.type, activity.catcher, activity.target, activity.time].join("|");
+        mergedEvents.set(key, activity);
+    });
+    window.CatchGameUI?.setActivities([...mergedEvents.values()].slice(-50));
 }
 
 function applySnapshot(snapshot) {
@@ -44,7 +57,7 @@ function applySnapshot(snapshot) {
     state.events = Array.isArray(snapshot.events) ? snapshot.events : [];
     state.publicConfig = snapshot.publicConfig || null;
 
-    window.CatchGameUI?.setActivities(state.events.map(toActivity));
+    renderActivities();
     window.CatchGameUI?.renderPublicConfig(state.publicConfig);
     window.CatchGameUI?.renderLeaderboard(state.leaderboard);
 
@@ -67,13 +80,25 @@ function applySnapshot(snapshot) {
     if (profile) {
         selectedProfileId = String(profile.twitchUserId || "");
         window.CatchGameUI?.renderProfile(profile);
-        window.CatchGameUI?.setCollection(profile);
+        if (viewerId && String(profile.twitchUserId || "") === viewerId) {
+            window.CatchGameUI?.setViewer(profile);
+        }
     } else {
         window.CatchGameUI?.clearProfile();
-        window.CatchGameUI?.setCollection(null);
+        window.CatchGameUI?.setViewer(null);
         window.CatchGameUI?.showMessage(viewerId
             ? "No profile is linked to your Twitch account yet. Search for a player or use !catch in chat."
             : "Search for a player to view their public profile.");
+    }
+
+    const collectionProfile = selectedCollectionProfileId
+        ? state.players.find((player) => String(player.twitchUserId || "") === selectedCollectionProfileId)
+        : profile;
+    if (collectionProfile) {
+        selectedCollectionProfileId = String(collectionProfile.twitchUserId || "");
+        window.CatchGameUI?.setCollection(collectionProfile);
+    } else if (!selectedCollectionProfileId) {
+        window.CatchGameUI?.setCollection(null);
     }
 }
 
@@ -129,7 +154,11 @@ function onBroadcast(target, contentType, rawMessage) {
 
     if (message.kind === "catchgame.event" && message.data) {
         const activity = toActivity(message.data);
-        window.CatchGameUI?.addActivity(activity);
+        if (activity.eventId && !liveEvents.some((item) => item.eventId === activity.eventId)) {
+            liveEvents.push(activity);
+            while (liveEvents.length > 50) liveEvents.shift();
+        }
+        renderActivities();
     }
 }
 
@@ -145,23 +174,80 @@ function selectProfile(query) {
         return;
     }
     selectedProfileId = String(match.twitchUserId || "");
+    selectedCollectionProfileId = String(match.twitchUserId || "");
     window.CatchGameUI?.renderProfile(match);
     window.CatchGameUI?.setCollection(match);
     window.CatchGameUI?.showMessage("Showing " + (match.displayName || match.username) + "'s public profile.");
 }
 
+function selectCollectionProfile(query) {
+    const normalized = String(query || "").trim().replace(/^@/, "").toLowerCase();
+    if (!normalized) return;
+    const match = state.players.find((player) =>
+        String(player.username || "").toLowerCase() === normalized ||
+        String(player.displayName || "").toLowerCase() === normalized
+    );
+    if (!match) {
+        selectedCollectionProfileId = "";
+        window.CatchGameUI?.setCollection(null);
+        window.CatchGameUI?.showCollectionSearchMessage(
+            "Player not found in the published game data. Check the Twitch username and try again.",
+            true
+        );
+        return;
+    }
+    selectedCollectionProfileId = String(match.twitchUserId || "");
+    window.CatchGameUI?.setCollection(match);
+}
+
 window.addEventListener("catchgame:profile-search", (event) => selectProfile(event.detail));
+window.addEventListener("catchgame:collection-search", (event) => selectCollectionProfile(event.detail));
 
 if (window.Twitch && window.Twitch.ext) {
+    const syncBroadcasterBranding = () => {
+        const segment = window.Twitch?.ext?.configuration?.broadcaster;
+        let config = {};
+        try { config = segment?.content ? JSON.parse(segment.content) : {}; }
+        catch (error) { console.warn("Catch Game branding configuration could not be parsed:", error); }
+        window.CatchGameUI?.applyBranding(config);
+    };
+    window.Twitch.ext.configuration?.onChanged(syncBroadcasterBranding);
+    syncBroadcasterBranding();
+
     window.Twitch.ext.onAuthorized((auth) => {
-        viewerId = String(auth && auth.userId ? auth.userId : "").trim();
-        if (!selectedProfileId) selectedProfileId = viewerId;
-        console.info("Catch Game Twitch authorization:", {
-            viewerId,
-            hasViewerId: !!viewerId
+        // auth.userId is an opaque Extension ID. viewer.id is the numeric Twitch ID
+        // only when the viewer has shared their identity with this Extension.
+        const linkedId = String(window.Twitch?.ext?.viewer?.id || '').trim();
+        const viewerRole = String(window.Twitch?.ext?.viewer?.role || '');
+        const broadcasterId = String(auth?.channelId || '').trim();
+        viewerId = /^\d+$/.test(linkedId)
+            ? linkedId
+            : (viewerRole === 'broadcaster' && /^\d+$/.test(broadcasterId) ? broadcasterId : '');
+        if (!selectedProfileId && viewerId) selectedProfileId = viewerId;
+        if (viewerId) {
+            const viewerProfile = state.players.find((player) => String(player.twitchUserId || '') === viewerId);
+            if (viewerProfile) {
+                if (!selectedProfileId || selectedProfileId === viewerId) {
+                    selectedProfileId = viewerId;
+                    window.CatchGameUI?.renderProfile(viewerProfile);
+                }
+                window.CatchGameUI?.setViewer(viewerProfile);
+                if (!selectedCollectionProfileId) {
+                    selectedCollectionProfileId = viewerId;
+                    window.CatchGameUI?.setCollection(viewerProfile);
+                }
+            }
+        }
+        console.info('Catch Game Twitch authorization:', {
+            hasLinkedViewerId: !!viewerId
         });
     });
     window.Twitch.ext.listen("broadcast", onBroadcast);
+    document.querySelector('.viewer')?.addEventListener('click', () => {
+        if (!window.Twitch?.ext?.viewer?.id && window.Twitch?.ext?.viewer?.role !== 'broadcaster' && window.Twitch?.ext?.actions?.requestIdShare) {
+            window.Twitch.ext.actions.requestIdShare();
+        }
+    });
 }
 
 console.log("Catch Game viewer loaded in read-only PubSub mode.");

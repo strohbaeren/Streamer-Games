@@ -208,21 +208,33 @@ function displayCollection() {
 
     pageResults.forEach((item) => {
         const card = document.createElement("div");
-        const mutationClass = item.mutation
-            ? `mutation-${item.mutation.toLowerCase().replace(/[^a-z0-9_-]/g, "")}`
-            : "";
+        const mutations = Array.isArray(item.mutations)
+            ? item.mutations
+            : (item.mutation ? String(item.mutation).split(/\s+\+\s+/) : []);
+        const mutationClass = mutations.map((name) => "mutation-" + String(name).toLowerCase().replace(/[^a-z0-9_-]/g, "")).join(" ");
 
         card.className = `collectible-card ${item.style || ""}`;
         card.innerHTML = `
-            <div class="collectible-art ${mutationClass}" aria-label="${item.mutation ? item.mutation + " mutation" : "No mutation"} avatar preview">
-                ${item.icon}
+            <div class="collectible-avatar-wrap">
+                <div class="collectible-art" aria-label="${mutations.length ? mutations.join(", ") + " mutations" : "No mutation"} avatar preview">${item.icon || "✦"}</div>
+                <div class="mutation-effects" aria-hidden="true"></div>
             </div>
             <div class="collectible-details">
                 <strong>${item.name}</strong>
-                <small>${item.mutation || "No mutation"}</small>
+                <small>${item.username ? "@" + item.username + " · " : ""}${mutations.join(" + ") || "No mutation"} · ${item.baseRarityTier || "Unclassified"}</small>
                 <div class="rarity">1 / ${item.rarity.toLocaleString()}</div>
             </div>
         `;
+        const art = card.querySelector(".collectible-art");
+        if (item.profileImageUrl) setAvatarImage(art, item.profileImageUrl, item.icon || "✦", "collection-user-avatar");
+
+        const effects = card.querySelector(".mutation-effects");
+        mutations.forEach((name, index) => {
+            const effect = document.createElement("span");
+            effect.className = "mutation-effect mutation-" + String(name).toLowerCase().replace(/[^a-z0-9_-]/g, "");
+            effect.style.setProperty("--effect-index", String(index));
+            effects.appendChild(effect);
+        });
         collectionGrid.appendChild(card);
     });
 
@@ -268,6 +280,17 @@ function displayCollection() {
         status.textContent = `${currentCollectionPage} / ${totalPages}`;
         collectionPagination.appendChild(status);
     }
+}
+
+const collectionPlayerSearch = document.getElementById("collection-player-search");
+if (collectionPlayerSearch) {
+    collectionPlayerSearch.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && event.target.value.trim()) {
+            window.dispatchEvent(new CustomEvent("catchgame:collection-search", {
+                detail: event.target.value.trim()
+            }));
+        }
+    });
 }
 
 collectionSearch.addEventListener("input", () => {
@@ -329,8 +352,9 @@ function renderPublicConfig(config) {
     Object.entries(config?.mutationBaseChancePercent || {}).forEach(([name, chance]) => {
         const row = document.createElement("div");
         row.className = "rate-row";
+        const mutationClass = "mutation-" + String(name).toLowerCase().replace(/[^a-z0-9_-]/g, "");
         row.innerHTML = `
-            <span class="tier-dot mythic"></span>
+            <span class="tier-dot ${mutationClass}"></span>
             <strong>${name}</strong>
             <span>${Number(chance || 0)}%</span>
         `;
@@ -345,8 +369,63 @@ function renderPublicConfig(config) {
 displayFeed();
 displayCollection();
 
+function setAvatarImage(container, imageUrl, fallbackText, className = 'twitch-avatar-image') {
+    if (!container) return;
+    container.textContent = '';
+    if (imageUrl && /^https:\/\//i.test(String(imageUrl))) {
+        const image = document.createElement('img');
+        image.className = className;
+        image.src = imageUrl;
+        image.alt = '';
+        image.loading = 'lazy';
+        image.referrerPolicy = 'no-referrer';
+        image.addEventListener('error', () => { image.remove(); container.textContent = fallbackText || '?'; }, { once: true });
+        container.appendChild(image);
+    } else {
+        container.textContent = fallbackText || '?';
+    }
+}
 /* Read-only display API used by the Twitch PubSub client. */
 window.CatchGameUI = {
+    applyBranding(config) {
+        const isHttpsUrl = (value) => {
+            try { return new URL(String(value || "")).protocol === "https:"; }
+            catch (_) { return false; }
+        };
+        const iconUrl = isHttpsUrl(config?.iconUrl) ? String(config.iconUrl) : "";
+        document.querySelectorAll(".brand-icon").forEach((container) => {
+            container.replaceChildren();
+            if (!iconUrl) { container.textContent = "C"; return; }
+            const image = document.createElement("img");
+            image.className = "brand-icon-image";
+            image.src = iconUrl;
+            image.alt = "Catch Game";
+            image.referrerPolicy = "no-referrer";
+            image.addEventListener("error", () => { container.textContent = "C"; }, { once: true });
+            container.appendChild(image);
+        });
+
+        const bannerUrl = isHttpsUrl(config?.bannerUrl) ? String(config.bannerUrl) : "";
+        document.querySelectorAll(".topbar").forEach((topbar) => {
+            let image = topbar.querySelector(".topbar-banner");
+            if (!image && bannerUrl) {
+                image = document.createElement("img");
+                image.className = "topbar-banner";
+                image.alt = "";
+                image.setAttribute("aria-hidden", "true");
+                topbar.prepend(image);
+            }
+            if (!image) return;
+            if (!bannerUrl) {
+                image.remove();
+                topbar.classList.remove("has-banner");
+                return;
+            }
+            image.onload = () => topbar.classList.add("has-banner");
+            image.onerror = () => topbar.classList.remove("has-banner");
+            image.src = bannerUrl;
+        });
+    },
     setActivities(items) {
         activities.splice(0, activities.length, ...(Array.isArray(items) ? items : []));
         displayFeed();
@@ -363,13 +442,29 @@ window.CatchGameUI = {
             const mutations = Array.isArray(item.mutations) ? item.mutations : [];
             return {
                 name: item.displayName || item.username || "Unknown",
+                username: item.username || "",
+                profileImageUrl: item.profileImageUrl || "",
                 rarity: Number(item.combinedOddsDenominator || item.baseOddsDenominator || 0),
+                baseRarityTier: item.baseRarityTier || "Unclassified",
+                mutations,
                 mutation: mutations.join(" + ") || null,
                 icon: "✦",
                 style: mutations.includes("Golden") ? "golden" : ""
             };
         }));
         displayCollection();
+        const playerStatus = document.getElementById("collection-player-status");
+        if (playerStatus) {
+            const playerName = profile?.displayName || profile?.username || "";
+            playerStatus.textContent = !profile
+                ? "Search for a player to view their collection."
+                : (collection.length
+                    ? "Showing " + playerName + "'s collection (" + collection.length + " catches)."
+                    : playerName + " has no catches in their collection yet.");
+            playerStatus.classList.remove("error");
+        }
+        const playerHeading = document.getElementById("collection-player-search");
+        if (playerHeading && profile) playerHeading.value = profile.username || profile.displayName || "";
         const summary = document.querySelector("#collections .collection-summary");
         if (summary) {
             summary.innerHTML = `
@@ -379,13 +474,20 @@ window.CatchGameUI = {
             `;
         }
     },
+    setViewer(user) {
+        const username = document.getElementById("viewer-username");
+        const avatar = document.querySelector(".viewer-avatar");
+        const login = user?.login || user?.username || "";
+        if (username) username.textContent = login ? "@" + login : "Twitch Viewer";
+        setAvatarImage(avatar, user?.profile_image_url || user?.profileImageUrl || "", login ? login.slice(0, 1).toUpperCase() : "?");
+    },
     renderProfile(profile) {
         if (!profile) return;
         const name = profile.displayName || profile.username || "Unknown player";
         const identity = document.querySelector(".profile-identity h2");
         if (identity) identity.textContent = name;
         const avatar = document.querySelector(".large-avatar");
-        if (avatar) avatar.textContent = name.slice(0, 1).toUpperCase();
+        setAvatarImage(avatar, profile.profileImageUrl || "", name.slice(0, 1).toUpperCase());
 
         const stats = document.querySelector(".profile-stats");
         if (stats) {
@@ -395,6 +497,8 @@ window.CatchGameUI = {
                 <div class="stat"><span>SUCCESSFUL CATCHES</span><strong>${Number(profile.successfulCatches || 0).toLocaleString()}</strong></div>
                 <div class="stat"><span>COLLECTED</span><strong>${Number(profile.collectionCount || 0).toLocaleString()}</strong></div>
                 <div class="stat"><span>MUTATION LUCK</span><strong>${Number(profile.mutationLuckMultiplier || 1).toFixed(2)}×</strong></div>
+                <div class="stat"><span>CATCH DIFFICULTY</span><strong>${profile.catchDifficultyMultiplier == null ? "—" : Number(profile.catchDifficultyMultiplier).toFixed(2) + "×"}</strong></div>
+                <div class="stat"><span>CATCH CHANCE</span><strong>${profile.catchChancePercent == null || Number(profile.catchChancePercent) < 0 ? "—" : Number(profile.catchChancePercent).toFixed(2) + "%"}</strong></div>
                 <div class="stat leaderboard-rank-stat"><span>LEADERBOARD RANK</span><strong>${rank > 0 ? "#" + rank : "—"}</strong></div>
             `;
         }
@@ -466,7 +570,7 @@ window.CatchGameUI = {
             const name = card.querySelector("strong");
             const points = card.querySelector(".podium-points");
             const unique = card.querySelector("small");
-            if (avatar) avatar.textContent = player ? String(player.displayName || "?").slice(0, 1).toUpperCase() : "—";
+            if (avatar) setAvatarImage(avatar, player?.profileImageUrl || "", player ? String(player.displayName || "?").slice(0, 1).toUpperCase() : "—");
             if (place) place.textContent = player ? rank : "—";
             if (name) name.textContent = player ? (player.displayName || "Unknown") : "Waiting";
             if (points) points.textContent = player ? Math.round(Number(player.rarityPoints || 0)).toLocaleString() + " pts" : "—";
@@ -486,7 +590,7 @@ window.CatchGameUI = {
         const identity = document.querySelector(".profile-identity h2");
         if (identity) identity.textContent = "No profile selected";
         const avatar = document.querySelector(".large-avatar");
-        if (avatar) avatar.textContent = "?";
+        if (avatar) setAvatarImage(avatar, "", "?");
         const rankLabel = document.querySelector(".rank-label");
         if (rankLabel) rankLabel.textContent = "NO PROFILE";
         const stats = document.querySelector(".profile-stats");
@@ -513,6 +617,12 @@ window.CatchGameUI = {
             if (tag) { tag.textContent = "NONE"; tag.className = "tier-tag"; }
         }
     },
+    showCollectionSearchMessage(message, error = false) {
+        const status = document.getElementById("collection-player-status");
+        if (!status) return;
+        status.textContent = message;
+        status.classList.toggle("error", !!error);
+    },
     renderPublicConfig,
     showMessage(message, error = false) {
         const note = document.getElementById("command-note");
@@ -526,12 +636,3 @@ window.CatchGameUI = {
 
 console.log("Catch Game visual prototype loaded!");
 
-// =========================================
-// EXIT TO GAME LIBRARY
-// =========================================
-
-document.getElementById("exit-game-button")?.addEventListener("click", () => {
-    if (window.parent !== window) {
-        window.parent.returnToLibrary();
-    }
-});

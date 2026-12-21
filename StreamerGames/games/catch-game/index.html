@@ -11,20 +11,17 @@
     <div class="catch-app">
 
         <header class="topbar">
+            <img class="topbar-banner" alt="" aria-hidden="true">
             <div class="brand">
-                <button class="exit-game-button" id="exit-game-button" title="Exit game">
-                    ← Exit
-                </button>
                 <div class="brand-icon">C</div>
                 <div>
                     <div class="brand-name">CATCH GAME</div>
-                    <div class="channel-name">CHANNEL GAME WORLD</div>
                 </div>
             </div>
 
-            <div class="viewer">
+            <div class="viewer" title="Click to share your Twitch identity">
                 <div class="viewer-avatar">?</div>
-                <span>Twitch Viewer</span>
+                <span id="viewer-username">Twitch Viewer</span>
                 <span class="online-dot"></span>
             </div>
         </header>
@@ -187,10 +184,19 @@
             <!-- COLLECTIONS -->
             <section class="screen" id="collections">
 
-<div class="collection-toolbar">
+                <div class="profile-search collection-player-search">
+                    <span>⌕</span>
+                    <input type="text" placeholder="Search a Twitch username (e.g. streamelements)..."
+                        id="collection-player-search" autocomplete="off">
+                </div>
+                <div class="collection-player-status" id="collection-player-status">
+                    Search for a player to view their collection.
+                </div>
+
+                <div class="collection-toolbar">
                     <div class="profile-search">
                         <span>⌕</span>
-                        <input type="text" placeholder="Search collections..."
+                        <input type="text" placeholder="Filter this collection..."
                             id="collection-search">
                     </div>
                     <select id="collection-sort">
