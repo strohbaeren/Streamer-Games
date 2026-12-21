@@ -243,7 +243,7 @@ const collectionGrid = document.getElementById("collection-grid");
 const collectionSearch = document.getElementById("collection-search");
 const collectionSort = document.getElementById("collection-sort");
 const collectionPagination = document.getElementById("collection-pagination");
-const COLLECTIONS_PER_PAGE = 8;
+const COLLECTIONS_PER_PAGE = 12;
 let currentCollectionPage = 1;
 
 function displayCollection() {
