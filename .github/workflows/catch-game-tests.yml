@@ -23,5 +23,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Syntax-check browser scripts
+        run: |
+          node --check StreamerGames/games/catch-game/game.js
+          node --check StreamerGames/games/catch-game/runtime.js
+          node --check StreamerGames/games/catch-game/live.js
+          node --check StreamerGames/games/catch-game/streamerbot-client.js
       - name: Run display-only tests
         run: npm test
