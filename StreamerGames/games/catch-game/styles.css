@@ -1762,12 +1762,3 @@ button {
         min-height: 0;
     }
 }
-
-/* In-extension catch action controls */
-.catch-controls { display:flex; gap:8px; align-items:stretch; }
-.catch-controls select { flex:1; min-width:0; padding:11px; color:var(--text); background:var(--surface-raised); border:1px solid var(--border); border-radius:6px; }
-.catch-controls .primary-button { min-height:40px; }
-.catch-controls .primary-button:disabled { opacity:.45; cursor:not-allowed; }
-.rate-row { display:flex; justify-content:space-between; gap:12px; padding:10px 12px; border-bottom:1px solid var(--border); }
-.rate-row:last-child { border-bottom:0; }
-@media(max-width:420px) { .catch-controls { flex-direction:column; } .catch-controls .primary-button { min-height:42px; } }
