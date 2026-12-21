@@ -447,14 +447,56 @@ window.CatchGameUI = {
             : "Type !trait in Twitch chat to roll your daily trait.";
     },
     renderLeaderboard(leaders) {
+        const rows = Array.isArray(leaders) ? leaders : [];
+        const podium = document.querySelector(".podium");
+        const podiumRows = [
+            { selector: ".podium-player.second", player: rows[1], rank: "2ND" },
+            { selector: ".podium-player.first", player: rows[0], rank: "1ST" },
+            { selector: ".podium-player.third", player: rows[2], rank: "3RD" }
+        ];
+        podiumRows.forEach(({ selector, player, rank }) => {
+            const card = podium?.querySelector(selector);
+            if (!card) return;
+            const avatar = card.querySelector(".podium-avatar");
+            const place = card.querySelector(".podium-place");
+            const name = card.querySelector("strong");
+            const points = card.querySelector(".podium-points");
+            const unique = card.querySelector("small");
+            if (avatar) avatar.textContent = player ? String(player.displayName || "?").slice(0, 1).toUpperCase() : "—";
+            if (place) place.textContent = player ? rank : "—";
+            if (name) name.textContent = player ? (player.displayName || "Unknown") : "Waiting";
+            if (points) points.textContent = player ? Number(player.rarityPoints || 0).toLocaleString() + " pts" : "—";
+            if (unique) unique.textContent = player ? Number(player.uniquePeople || 0) + " unique people" : "No data yet";
+        });
+
         const list = document.querySelector("#leaderboard .leaderboard-list");
         if (!list) return;
-        const rows = Array.isArray(leaders) ? leaders : [];
         list.innerHTML = '<div class="leaderboard-header"><span>PLAYER</span><span>COLLECTION POINTS</span><span>UNIQUE PEOPLE</span></div>' +
-            rows.map((player) => '<div class="leader-row"><span class="leader-name"><b>' +
+            rows.slice(3).map((player) => '<div class="leader-row"><span class="leader-name"><b>' +
                 String(player.rank).padStart(2, "0") + '</b> ' + String(player.displayName || "Unknown") +
                 '</span><strong class="leader-points">' + Number(player.rarityPoints || 0).toLocaleString() +
                 '</strong><span class="leader-unique">' + Number(player.uniquePeople || 0) + '</span></div>').join("");
+        if (rows.length <= 3) list.innerHTML += '<p class="empty-state">No additional players yet.</p>';
+    },
+    clearProfile() {
+        const identity = document.querySelector(".profile-identity h2");
+        if (identity) identity.textContent = "No profile selected";
+        const avatar = document.querySelector(".large-avatar");
+        if (avatar) avatar.textContent = "?";
+        const rankLabel = document.querySelector(".rank-label");
+        if (rankLabel) rankLabel.textContent = "NO PROFILE";
+        const stats = document.querySelector(".profile-stats");
+        if (stats) stats.innerHTML = '<div class="stat"><span>CATCHER LEVEL</span><strong>—</strong></div><div class="stat"><span>SUCCESSFUL CATCHES</span><strong>—</strong></div><div class="stat"><span>COLLECTED</span><strong>—</strong></div><div class="stat"><span>MUTATION LUCK</span><strong>—</strong></div><div class="stat leaderboard-rank-stat"><span>LEADERBOARD RANK</span><strong>—</strong></div>';
+        const progressInfo = document.querySelector(".progress-info");
+        if (progressInfo) progressInfo.innerHTML = "<strong>Progression</strong><span>Waiting for profile data</span>";
+        const progressFill = document.querySelector(".progress-fill");
+        if (progressFill) progressFill.style.width = "0%";
+        const progressText = document.querySelector(".progress-card small");
+        if (progressText) progressText.textContent = "Search for a player or connect your Twitch account.";
+        const trait = document.querySelector(".trait-summary strong");
+        if (trait) trait.textContent = "No active trait";
+        const tier = document.querySelector(".trait-summary .tier-tag");
+        if (tier) { tier.textContent = "NONE"; tier.className = "tier-tag"; }
     },
     renderPublicConfig,
     showMessage(message, error = false) {
