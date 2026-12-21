@@ -219,7 +219,7 @@ function displayCollection() {
             </div>
             <div class="collectible-details">
                 <strong>${item.name}</strong>
-                <small>${item.mutation || "No mutation"}</small>
+                <small>${item.mutation || "No mutation"} · ${item.baseRarityTier || "Unclassified"}</small>
                 <div class="rarity">1 / ${item.rarity.toLocaleString()}</div>
             </div>
         `;
@@ -268,6 +268,17 @@ function displayCollection() {
         status.textContent = `${currentCollectionPage} / ${totalPages}`;
         collectionPagination.appendChild(status);
     }
+}
+
+const collectionPlayerSearch = document.getElementById("collection-player-search");
+if (collectionPlayerSearch) {
+    collectionPlayerSearch.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && event.target.value.trim()) {
+            window.dispatchEvent(new CustomEvent("catchgame:collection-search", {
+                detail: event.target.value.trim()
+            }));
+        }
+    });
 }
 
 collectionSearch.addEventListener("input", () => {
@@ -364,12 +375,23 @@ window.CatchGameUI = {
             return {
                 name: item.displayName || item.username || "Unknown",
                 rarity: Number(item.combinedOddsDenominator || item.baseOddsDenominator || 0),
+                baseRarityTier: item.baseRarityTier || "Unclassified",
                 mutation: mutations.join(" + ") || null,
                 icon: "✦",
                 style: mutations.includes("Golden") ? "golden" : ""
             };
         }));
         displayCollection();
+        const playerStatus = document.getElementById("collection-player-status");
+        if (playerStatus) {
+            const playerName = profile?.displayName || profile?.username || "Selected player";
+            playerStatus.textContent = collection.length
+                ? "Showing " + playerName + "'s collection (" + collection.length + " catches)."
+                : playerName + " has no catches in their collection yet.";
+            playerStatus.classList.remove("error");
+        }
+        const playerHeading = document.getElementById("collection-player-search");
+        if (playerHeading && profile) playerHeading.value = profile.username || profile.displayName || "";
         const summary = document.querySelector("#collections .collection-summary");
         if (summary) {
             summary.innerHTML = `
@@ -514,6 +536,12 @@ window.CatchGameUI = {
             const tag = activeCard.querySelector(".tier-tag");
             if (tag) { tag.textContent = "NONE"; tag.className = "tier-tag"; }
         }
+    },
+    showCollectionSearchMessage(message, error = false) {
+        const status = document.getElementById("collection-player-status");
+        if (!status) return;
+        status.textContent = message;
+        status.classList.toggle("error", !!error);
     },
     renderPublicConfig,
     showMessage(message, error = false) {
