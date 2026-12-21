@@ -51,14 +51,17 @@ function applySnapshot(snapshot) {
     const preferred = state.players.find((player) =>
         String(player.twitchUserId || "") === String(selectedProfileId || viewerId)
     );
-    const profile = preferred || state.players[0] || null;
+    const profile = preferred || null;
     if (profile) {
         selectedProfileId = String(profile.twitchUserId || "");
         window.CatchGameUI?.renderProfile(profile);
         window.CatchGameUI?.setCollection(profile);
     } else {
+        window.CatchGameUI?.clearProfile();
         window.CatchGameUI?.setCollection(null);
-        window.CatchGameUI?.showMessage("Waiting for Streamer.bot to publish player data.");
+        window.CatchGameUI?.showMessage(viewerId
+            ? "No profile is linked to your Twitch account yet. Search for a player or use !catch in chat."
+            : "Search for a player to view their public profile.");
     }
 }
 
