@@ -614,7 +614,7 @@ button {
 .profile-stats {
     padding: 13px 15px;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
     gap: 10px;
     border-top: 1px solid var(--border);
 }
