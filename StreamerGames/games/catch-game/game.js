@@ -454,7 +454,7 @@ window.CatchGameUI = {
             rows.map((player) => '<div class="leader-row"><span class="leader-name"><b>' +
                 String(player.rank).padStart(2, "0") + '</b> ' + String(player.displayName || "Unknown") +
                 '</span><strong class="leader-points">' + Number(player.rarityPoints || 0).toLocaleString() +
-                '</strong><span class="leader-unique">' + Number(player.uniqueCollectibles || 0) + '</span></div>').join("");
+                '</strong><span class="leader-unique">' + Number(player.uniquePeople || 0) + '</span></div>').join("");
     },
     renderPublicConfig,
     showMessage(message, error = false) {
