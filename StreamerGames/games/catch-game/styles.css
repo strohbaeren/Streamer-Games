@@ -1847,3 +1847,6 @@ button {
     align-items: center;
     justify-content: center;
 }
+
+
+.viewer { cursor: pointer; }
