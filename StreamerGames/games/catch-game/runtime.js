@@ -39,6 +39,15 @@ function toActivity(event) {
     };
 }
 
+function renderActivities() {
+    const mergedEvents = new Map();
+    [...state.events.map(toActivity), ...liveEvents].forEach((activity) => {
+        const key = activity.eventId || [activity.type, activity.catcher, activity.target, activity.time].join("|");
+        mergedEvents.set(key, activity);
+    });
+    window.CatchGameUI?.setActivities([...mergedEvents.values()].slice(-50));
+}
+
 function applySnapshot(snapshot) {
     if (!snapshot || snapshot.type !== "snapshot" || snapshot.version !== 1) return;
 
@@ -47,15 +56,7 @@ function applySnapshot(snapshot) {
     state.events = Array.isArray(snapshot.events) ? snapshot.events : [];
     state.publicConfig = snapshot.publicConfig || null;
 
-    // Keep live events that are not stored in the snapshot (notably failed catches).
-    // Merge by event identity so successful events present in both sources appear once.
-    const mergedEvents = new Map();
-    [...state.events.map(toActivity), ...liveEvents].forEach((activity) => {
-        const key = activity.eventId || [activity.type, activity.catcher, activity.target, activity.time].join("|");
-        mergedEvents.set(key, activity);
-    });
-    const visibleEvents = [...mergedEvents.values()].slice(-50);
-    window.CatchGameUI?.setActivities(visibleEvents);
+    renderActivities();
     window.CatchGameUI?.renderPublicConfig(state.publicConfig);
     window.CatchGameUI?.renderLeaderboard(state.leaderboard);
 
@@ -144,7 +145,16 @@ function onBroadcast(target, contentType, rawMessage) {
             liveEvents.push(activity);
             while (liveEvents.length > 50) liveEvents.shift();
         }
-        window.CatchGameUI?.addActivity(activity);
+        renderActivities();
+
+        // Failed attempts are temporary notices. Successful catches remain in history.
+        if (activity.type === "failed" && activity.eventId) {
+            setTimeout(() => {
+                const index = liveEvents.findIndex((item) => item.eventId === activity.eventId);
+                if (index >= 0) liveEvents.splice(index, 1);
+                renderActivities();
+            }, 10000);
+        }
     }
 }
 
