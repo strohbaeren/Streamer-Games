@@ -158,11 +158,11 @@ function connect() {
     }
     if (client) return;
     if (typeof window.StreamerbotClient !== "function") {
-        setStatus("The official Streamer.bot client library did not load. Check the extension's allowed domains.", "warning");
+        setStatus("The local Streamer.bot client did not load. Refresh the broadcaster page.", "warning");
         return;
     }
 
-    const host = document.getElementById("host").value.trim() || "127.0.0.1";
+    const host = document.getElementById("host").value.trim() || "localhost";
     const port = Number(document.getElementById("port").value) || 8080;
     const password = document.getElementById("password").value;
 
