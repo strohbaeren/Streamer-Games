@@ -191,7 +191,8 @@
     normalizeSubscription,
     normalizeModerator,
     getCatcherLevel,
-    getCatchesRequiredForLevel,\n    getConfiguredMutationLuck,
+    getCatchesRequiredForLevel,
+    getConfiguredMutationLuck,
     getProgressToNextLevel,
     recordSuccessfulCatch
   });
