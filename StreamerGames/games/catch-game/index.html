@@ -96,198 +96,20 @@
 
                 <div class="activity-window" aria-label="Recent activity messages"><div class="activity-list" id="activity-list"></div></div>
 
-                <div class="command-area">
+                <div class="command-area catch-action-area">
                     <div class="command-description">
-                        <span class="command-symbol">⌘</span>
-                        <span>Send a catch command</span>
+                        <span class="command-symbol">✦</span>
+                        <span>Choose a channel member to catch</span>
                     </div>
-                    <form id="catch-form" class="command-form">
-                        <input id="catch-input" type="text"
-                            placeholder="Try !catch @username..."
-                            autocomplete="off">
-                        <button type="submit">Send <span>➤</span></button>
-                    </form>
-                    <div class="command-note" id="command-note">
-                        Your command won't appear in the public feed.
+                    <div class="catch-controls">
+                        <select id="catch-target" aria-label="Choose a player to catch">
+                            <option value="">Choose a player…</option>
+                        </select>
+                        <button id="catch-button" type="button" class="primary-button" disabled>Catch <span>➤</span></button>
                     </div>
-                </div>
-            </section>
-
-            <!-- PROFILES -->
-            <section class="screen" id="profiles">
-
-<div class="profile-search">
-                    <span>⌕</span>
-                    <input type="text" id="profile-search"
-                        placeholder="Search for a player...">
-                </div>
-
-                <div class="profile-card">
-                    <div class="profile-banner"></div>
-                    <div class="profile-main">
-                        <div class="large-avatar">P</div>
-                        <div class="profile-identity">
-                            <h2>PlayerOne</h2>
-                            <span class="rank-label">CHANNEL MEMBER</span>
-                        </div>
-                        <span class="profile-status">● ONLINE</span>
+                    <div class="command-note" id="command-note" role="status" aria-live="polite">
+                        Select another player to attempt a catch.
                     </div>
-
-                    <div class="profile-stats">
-                        <div class="stat">
-                            <span>LEVEL</span>
-                            <strong>12</strong>
-                        </div>
-                        <div class="stat">
-                            <span>SUCCESSFUL CATCHES</span>
-                            <strong>145</strong>
-                        </div>
-                        <div class="stat">
-                            <span>COLLECTED</span>
-                            <strong>87</strong>
-                        </div>
-                        <div class="stat">
-                            <span>MUTATION LUCK</span>
-                            <strong class="accent-text">1.5×</strong>
-                        </div><div class="stat leaderboard-rank-stat"><span>LEADERBOARD RANK</span><strong>#55</strong></div>
-                    </div>
-                </div>
-
-                <div class="content-heading">
-                    <h2>Progression</h2>
-                    <span>LEVEL 12</span>
-                </div>
-
-                <div class="progress-card">
-                    <div class="progress-info">
-                        <strong>Next level</strong>
-                        <span>18 / 25 catches</span>
-                    </div>
-                    <div class="progress-track">
-                        <div class="progress-fill" style="width:72%"></div>
-                    </div>
-                    <small>7 more successful catches to reach level 13.</small>
-                </div>
-
-                <div class="content-heading">
-                    <h2>Active trait</h2>
-                    <span>YOUR CURRENT TRAIT</span>
-                </div>
-
-                <div class="trait-summary">
-                    <div class="trait-symbol">✧</div>
-                    <div>
-                        <strong>Critical</strong>
-                        <span>Special trait · Mutation bonus</span>
-                    </div>
-                    <span class="tier-tag mythic">MYTHIC</span>
-                </div>
-            </section>
-
-            <!-- COLLECTIONS -->
-            <section class="screen" id="collections">
-
-<div class="collection-toolbar">
-                    <div class="profile-search">
-                        <span>⌕</span>
-                        <input type="text" placeholder="Search collections..."
-                            id="collection-search">
-                    </div>
-                    <select id="collection-sort">
-                        <option value="rarest">Rarest first</option>
-                        <option value="common">Most common first</option>
-                        <option value="name">Name</option>
-                    </select>
-                </div>
-
-                <div class="collection-summary">
-                    <div>
-                        <span>COLLECTED</span>
-                        <strong>87</strong>
-                    </div>
-                    <div>
-                        <span>UNIQUE PLAYERS</span>
-                        <strong>64</strong>
-                    </div>
-                    <div>
-                        <span>RAREST CATCH</span>
-                        <strong>1 / 10,000</strong>
-                    </div>
-                </div>
-
-                <div class="collection-grid" id="collection-grid"></div>
-
-                <nav class="collection-pagination" id="collection-pagination" aria-label="Collection pages"></nav>
-            </section>
-
-            <!-- LEADERBOARD -->
-            <section class="screen" id="leaderboard">
-
-                <div class="leaderboard-info">
-                    <p>Each catch gives points based on how rare that user is. A 1 in 10 catch gives 10 points.</p>
-                    <span class="season-tag">ALL TIME</span>
-                </div>
-
-                <div class="podium">
-                    <div class="podium-player second">
-                        <div class="podium-avatar">S</div>
-                        <span class="podium-place">2ND</span>
-                        <strong>StarGazer</strong>
-                        <span class="podium-points">180,000 pts</span>
-                        <small>42 unique people</small>
-                        <div class="podium-block">02</div>
-                    </div>
-                    <div class="podium-player first">
-                        <div class="podium-avatar">N</div>
-                        <span class="podium-place">1ST</span>
-                        <strong>NightOwl</strong>
-                        <span class="podium-points">250,000 pts</span>
-                        <small>58 unique people</small>
-                        <div class="podium-block">01</div>
-                    </div>
-                    <div class="podium-player third">
-                        <div class="podium-avatar">D</div>
-                        <span class="podium-place">3RD</span>
-                        <strong>DarkMatter</strong>
-                        <span class="podium-points">125,000 pts</span>
-                        <small>36 unique people</small>
-                        <div class="podium-block">03</div>
-                    </div>
-                </div>
-
-                <div class="leaderboard-list">
-                    <div class="leaderboard-header">
-                        <span>PLAYER</span>
-                        <span>COLLECTION POINTS</span>
-                        <span>UNIQUE PEOPLE</span>
-                    </div>
-                    <div class="leader-row">
-                        <span class="leader-name"><b>04</b> SilverWing</span>
-                        <strong class="leader-points">98,500</strong>
-                        <span class="leader-unique">29</span>
-                    </div>
-                    <div class="leader-row">
-                        <span class="leader-name"><b>05</b> Moonlight</span>
-                        <strong class="leader-points">76,200</strong>
-                        <span class="leader-unique">24</span>
-                    </div>
-                    <div class="leader-row">
-                        <span class="leader-name"><b>06</b> PixelFox</span>
-                        <strong class="leader-points">51,750</strong>
-                        <span class="leader-unique">19</span>
-                    </div>
-                    <div class="leader-row">
-                        <span class="leader-name"><b>07</b> Crimson</span>
-                        <strong class="leader-points">32,400</strong>
-                        <span class="leader-unique">15</span>
-                    </div>
-<div class="leader-row"><span class="leader-name"><b>08</b> Ember</span><strong class="leader-points">24,800</strong><span class="leader-unique">13</span></div>
-<div class="leader-row"><span class="leader-name"><b>09</b> FrostByte</span><strong class="leader-points">19,600</strong><span class="leader-unique">11</span></div>
-<div class="leader-row"><span class="leader-name"><b>10</b> Echo</span><strong class="leader-points">15,200</strong><span class="leader-unique">9</span></div>
-<div class="leader-row current-player-rank"><span class="leader-name"><b>#55</b> PlayerOne <small>YOUR CURRENT RANK</small></span><strong class="leader-points">—</strong><span class="leader-unique">—</span></div>
-                </div>
-                <div class="leaderboard-note">
-                    Collection points are based on each player's unique collection.
                 </div>
             </section>
 
