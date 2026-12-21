@@ -433,7 +433,11 @@ window.CatchGameUI = {
             const description = activeCard.querySelector(".trait-description");
             if (description) description.textContent = trait === "Critical"
                 ? "Your Just_ mutation chance is increased to 5%."
-                : (trait === "None" ? "You do not currently have an active trait." : "Trait effects are applied by Streamer.bot.");
+                : (trait === "None" ? "This player does not currently have an active trait." : "Trait effects are applied by Streamer.bot.");
+            const detail = activeCard.querySelector(".active-trait-content p");
+            if (detail) detail.textContent = trait === "Critical"
+                ? "A Mythic trait with a special Just_ mutation bonus."
+                : (trait === "None" ? "No active trait." : "This player's active trait.");
             const tag = activeCard.querySelector(".tier-tag");
             if (tag) {
                 const tier = String(profile.traitTier || "None").toLowerCase();
@@ -497,6 +501,17 @@ window.CatchGameUI = {
         if (trait) trait.textContent = "No active trait";
         const tier = document.querySelector(".trait-summary .tier-tag");
         if (tier) { tier.textContent = "NONE"; tier.className = "tier-tag"; }
+        const activeCard = document.querySelector(".active-trait-card");
+        if (activeCard) {
+            const heading = activeCard.querySelector("h2");
+            if (heading) heading.textContent = "No active trait";
+            const description = activeCard.querySelector(".trait-description");
+            if (description) description.textContent = "Select a player to view their active trait.";
+            const detail = activeCard.querySelector(".active-trait-content p");
+            if (detail) detail.textContent = "No active trait selected.";
+            const tag = activeCard.querySelector(".tier-tag");
+            if (tag) { tag.textContent = "NONE"; tag.className = "tier-tag"; }
+        }
     },
     renderPublicConfig,
     showMessage(message, error = false) {
