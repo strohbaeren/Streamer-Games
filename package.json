@@ -4,8 +4,9 @@
   "version": "0.1.0",
   "description": "Twitch extension games and platform-independent game engines",
   "scripts": {
-    "test": "node --test StreamerGames/games/catch-game/tests/*.test.js",
-    "test:catch-game": "node --test StreamerGames/games/catch-game/tests/*.test.js"
+    "test": "node --test StreamerGames/games/catch-game/tests/*.test.js StreamerGames/games/catch-game/backend/tests/*.test.js",
+    "test:catch-game": "node --test StreamerGames/games/catch-game/tests/*.test.js",
+    "test:backend": "node --test StreamerGames/games/catch-game/backend/tests/*.test.js"
   },
   "engines": {
     "node": ">=20"
