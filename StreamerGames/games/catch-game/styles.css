@@ -835,6 +835,54 @@ button {
     color: var(--purple);
 }
 
+/* COLLECTION PAGINATION */
+
+.collection-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+    padding: 4px 0;
+}
+
+.collection-page-button {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.collection-page-button:hover:not(:disabled),
+.collection-page-button.active {
+    color: var(--text);
+    background: var(--accent-soft);
+    border-color: var(--accent);
+}
+
+.collection-page-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.collection-page-status {
+    margin-left: 5px;
+    color: var(--muted);
+    font-size: 10px;
+    white-space: nowrap;
+}
+
 /* LEADERBOARD */
 
 .leaderboard-info {
