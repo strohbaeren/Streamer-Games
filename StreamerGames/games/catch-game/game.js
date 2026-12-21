@@ -386,34 +386,33 @@ document.getElementById("roll-trait").addEventListener("click", () => {
 });
 
 // =========================================
-// MUTATION RATES - VISUAL REFERENCE
+// CONFIGURED TRAIT AND MUTATION RATES
 // =========================================
 
-const mutationRates = [
-    { name: "Golden", chance: "15%" },
-    { name: "Frozen", chance: "8%" },
-    { name: "Void", chance: "5%" },
-    { name: "Rainbow", chance: "3%" },
-    { name: "Celestial", chance: "1.5%" },
-    { name: "Corrupted", chance: "1%" },
-    { name: "Just_", chance: "0.05%" }
-];
+const gameConfig = window.CatchGameConfig;
+const traitRatesContainer = document.getElementById("trait-rates");
 
-const mutationRatesContainer =
-    document.getElementById("mutation-rates");
-
-mutationRates.forEach((mutation) => {
+(gameConfig?.traitRollTiers || []).forEach((tier) => {
     const row = document.createElement("div");
-
     row.className = "rate-row";
+    row.innerHTML = `
+        <span class="tier-dot ${tier.name.toLowerCase()}"></span>
+        <strong>${tier.name}</strong>
+        <span>${tier.chance}%</span>
+    `;
+    traitRatesContainer?.appendChild(row);
+});
 
+const mutationRatesContainer = document.getElementById("mutation-rates");
+Object.entries(gameConfig?.mutationBaseChancePercent || {}).forEach(([name, chance]) => {
+    const row = document.createElement("div");
+    row.className = "rate-row";
     row.innerHTML = `
         <span class="tier-dot mythic"></span>
-        <strong>${mutation.name}</strong>
-        <span>${mutation.chance}</span>
+        <strong>${name}</strong>
+        <span>${chance}%</span>
     `;
-
-    mutationRatesContainer.appendChild(row);
+    mutationRatesContainer?.appendChild(row);
 });
 
 // =========================================
