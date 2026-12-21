@@ -39,6 +39,14 @@ test("persists player profiles separately for each channel and survives a new st
   });
 });
 
+test("supports opaque Twitch viewer identifiers", async () => {
+  await withStore(async store => {
+    const profile = { opaqueUserId: "U-viewer_123", username: "anonymous" };
+    await store.savePlayer("12345", profile);
+    assert.deepEqual(await store.getPlayer("12345", "U-viewer_123"), profile);
+  });
+});
+
 test("serializes concurrent profile writes without losing updates", async () => {
   await withStore(async store => {
     await Promise.all(Array.from({ length: 20 }, (_, index) =>
