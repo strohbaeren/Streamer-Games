@@ -266,6 +266,8 @@ function connect() {
         pendingEventsId = null;
         pendingSubscribeId = null;
         pendingSnapshotId = null;
+        if (snapshotTimer) clearInterval(snapshotTimer);
+        snapshotTimer = null;
         connectButton.disabled = false;
         disconnectButton.disabled = true;
         setStatus("Disconnected from Streamer.bot.");
