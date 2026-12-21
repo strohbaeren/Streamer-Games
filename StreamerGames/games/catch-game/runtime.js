@@ -170,6 +170,7 @@ function selectProfile(query) {
         return;
     }
     selectedProfileId = String(match.twitchUserId || "");
+    selectedCollectionProfileId = String(match.twitchUserId || "");
     window.CatchGameUI?.renderProfile(match);
     window.CatchGameUI?.setCollection(match);
     window.CatchGameUI?.showMessage("Showing " + (match.displayName || match.username) + "'s public profile.");
