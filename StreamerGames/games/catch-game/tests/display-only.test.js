@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 
 const base = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, base), "utf8");
@@ -10,6 +10,7 @@ test("viewer page does not load browser-side game engines or a write API", () =>
     assert.match(html, /src="runtime\.js"/);
     assert.doesNotMatch(html, /engine\/(config|core|difficulty|profiles|transactions|runtime|twitch-auth)\.js/);
     assert.doesNotMatch(html, /CATCH_GAME_API_URL|fetch\(/i);
+    assert.doesNotMatch(html, /PlayerOne|NightOwl|StarGazer|DarkMatter/);
 });
 
 test("viewer runtime only listens for broadcaster PubSub messages", () => {
@@ -18,6 +19,8 @@ test("viewer runtime only listens for broadcaster PubSub messages", () => {
     assert.doesNotMatch(runtime, /Twitch\.ext\.send\(/);
     assert.doesNotMatch(runtime, /fetch\(|XMLHttpRequest|new WebSocket/i);
     assert.doesNotMatch(runtime, /calculateDifficulty|rollMutation|executeCatch|catchChance/i);
+    assert.equal(existsSync(new URL("../engine/core.js", base)), false);
+    assert.equal(existsSync(new URL("../backend/server.js", base)), false);
 });
 
 test("viewer UI tells users to issue commands in Twitch chat", () => {
