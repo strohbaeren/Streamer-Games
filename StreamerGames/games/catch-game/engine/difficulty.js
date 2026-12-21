@@ -35,10 +35,10 @@
     return bestMultiplier > 0 ? bestMultiplier : 1;
   }
 
-  function getRank(profile, ranks) {
+  function getRank(profile, ranks, now) {
     const subscription = profile.subscription || {};
     const activeSub = truthy(subscription.isSubscribed) &&
-      (!subscription.paidThroughUtc || Date.parse(subscription.paidThroughUtc) > Date.now());
+      (!subscription.paidThroughUtc || Date.parse(subscription.paidThroughUtc) > now);
     const tier = activeSub ? finite(subscription.currentTier) : 0;
     if (truthy(profile.isBroadcaster)) return { name: 'Broadcaster', multiplier: finite(ranks.Broadcaster, 1) };
     const candidates = [
@@ -65,7 +65,7 @@
     if (!progression || typeof progression !== 'object') throw new Error('Progression tables are required.');
     const now = options.now == null ? Date.now() : new Date(options.now).getTime();
     const ranks = config.rankDifficultyMultipliers;
-    const rank = getRank(profile, ranks);
+    const rank = getRank(profile, ranks, now);
     const subscription = profile.subscription || {};
     const moderator = profile.moderator || {};
 
