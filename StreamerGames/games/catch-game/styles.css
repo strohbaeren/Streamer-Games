@@ -738,6 +738,7 @@ button {
 
 .collection-toolbar .profile-search {
     flex: 1;
+    margin-bottom: 0;
 }
 
 .collection-toolbar select {
