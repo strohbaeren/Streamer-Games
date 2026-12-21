@@ -27,7 +27,7 @@
       Object.freeze({ name: 'Uncommon', chance: 25, traits: ['Celestial Bloodline', 'Blessed'] }),
       Object.freeze({ name: 'Rare', chance: 15, traits: ['Voidborn', 'Elusive'] }),
       Object.freeze({ name: 'Epic', chance: 7, traits: ['Unstable'] }),
-      Object.freeze({ name: 'Legendary', chance: 2.5, traits: ['Legendary'] }),
+      Object.freeze({ name: 'Legendary', chance: 2, traits: ['Legendary'] }),
       Object.freeze({ name: 'Mythic', chance: 1, traits: ['Unobtainable'] })
     ]),
     traitDifficultyMultipliers: Object.freeze({
