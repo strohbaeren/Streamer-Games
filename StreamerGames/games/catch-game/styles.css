@@ -1720,3 +1720,39 @@ button {
     #feed .activity-list { flex: 0 0 auto; }
     #feed .activity-item { flex: 0 0 auto; }
 }
+
+
+/* TEMPORARILY DISABLED BATTLE TAB */
+.tab:disabled,
+.tab[aria-disabled="true"] {
+    color: var(--muted);
+    opacity: 0.38;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* TRAITS IS THE ONE PANEL ALLOWED TO GROW AND SCROLL */
+@media (min-width: 401px) {
+    .main:has(#traits.active) {
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+    }
+    #traits.screen.active {
+        display: block;
+        height: auto;
+        min-height: 0;
+    }
+}
+@media (max-width: 400px) {
+    .main:has(#traits.active) {
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+    }
+    #traits.screen.active {
+        display: block;
+        height: auto;
+        min-height: 0;
+    }
+}
