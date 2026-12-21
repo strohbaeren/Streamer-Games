@@ -414,7 +414,7 @@ button {
 .activity-time { flex: 0 0 auto; color: var(--muted); font-size: 9px; }
 .activity-main .mutation-label {
     display: inline-block;
-    font-size: 13px;
+    font-size: inherit;
     font-weight: 800;
     line-height: 1.2;
     color: transparent;
@@ -423,6 +423,15 @@ button {
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
+.activity-main .rarity-tier {
+    color: var(--gold);
+    font-size: inherit;
+    font-weight: 700;
+    background: none;
+    background-image: none;
+    -webkit-text-fill-color: var(--gold);
+}
+
 .activity-main .mutation-golden {
     background-image: linear-gradient(110deg, #a87527 0%, #f5d77e 48%, #c18a32 100%);
 }
