@@ -17,6 +17,8 @@ test("viewer page does not load browser-side game engines or a write API", () =>
 test("viewer runtime only listens for broadcaster PubSub messages", () => {
     const runtime = read("runtime.js");
     assert.match(runtime, /Twitch\.ext\.listen\("broadcast"/);
+    assert.match(runtime, /window\.Twitch\.ext\.viewer/);
+    assert.doesNotMatch(runtime, /viewerId = String\(auth && auth\.userId/);
     assert.doesNotMatch(runtime, /Twitch\.ext\.send\(/);
     assert.doesNotMatch(runtime, /fetch\(|XMLHttpRequest|new WebSocket/i);
     assert.doesNotMatch(runtime, /calculateDifficulty|rollMutation|executeCatch|catchChance/i);
