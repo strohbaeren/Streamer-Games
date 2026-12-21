@@ -80,7 +80,9 @@ function applySnapshot(snapshot) {
     if (profile) {
         selectedProfileId = String(profile.twitchUserId || "");
         window.CatchGameUI?.renderProfile(profile);
-        window.CatchGameUI?.setViewer(profile);
+        if (viewerId && String(profile.twitchUserId || "") === viewerId) {
+            window.CatchGameUI?.setViewer(profile);
+        }
     } else {
         window.CatchGameUI?.clearProfile();
         window.CatchGameUI?.setViewer(null);
