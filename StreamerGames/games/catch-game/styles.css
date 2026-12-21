@@ -46,6 +46,9 @@ button {
 /* HEADER */
 
 .topbar {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     min-height: 64px;
     padding: 0 22px;
     display: flex;
@@ -432,27 +435,13 @@ button {
     -webkit-text-fill-color: var(--text);
 }
 
-.activity-main .mutation-golden {
-    background-image: linear-gradient(110deg, #a87527 0%, #f5d77e 48%, #c18a32 100%);
-}
-.activity-main .mutation-frozen {
-    background-image: linear-gradient(110deg, #4c9fc8 0%, #d9f7ff 52%, #78cce9 100%);
-}
-.activity-main .mutation-void {
-    background-image: linear-gradient(110deg, #7042b8 0%, #d0b8ff 52%, #8255d6 100%);
-}
-.activity-main .mutation-rainbow {
-    background-image: linear-gradient(90deg, #ff7b9c, #e7bc67, #8bd9f5, #b59aff);
-}
-.activity-main .mutation-celestial {
-    background-image: linear-gradient(110deg, #268da8 0%, #b4fbff 50%, #62c9e6 100%);
-}
-.activity-main .mutation-corrupted {
-    background-image: linear-gradient(100deg, #74152f 0%, #ff526b 42%, #b52b83 72%, #35102f 100%);
-}
-.activity-main .mutation-just_ {
-    background-image: linear-gradient(100deg, #080808 0%, #3a090d 38%, #ff263f 78%, #ff7180 100%);
-}
+.mutation-golden { background-image: linear-gradient(110deg, #a87527 0%, #f5d77e 48%, #c18a32 100%); }
+.mutation-frozen { background-image: linear-gradient(110deg, #4c9fc8 0%, #d9f7ff 52%, #78cce9 100%); }
+.mutation-void { background-image: linear-gradient(110deg, #7042b8 0%, #d0b8ff 52%, #8255d6 100%); }
+.mutation-rainbow { background-image: linear-gradient(90deg, #ff7b9c, #e7bc67, #8bd9f5, #b59aff); }
+.mutation-celestial { background-image: linear-gradient(110deg, #268da8 0%, #b4fbff 50%, #62c9e6 100%); }
+.mutation-corrupted { background-image: linear-gradient(100deg, #74152f 0%, #ff526b 42%, #b52b83 72%, #35102f 100%); }
+.mutation-just_ { background-image: linear-gradient(100deg, #080808 0%, #3a090d 38%, #ff263f 78%, #ff7180 100%); }
 
 .empty-state {
     min-height: 120px;
@@ -1850,3 +1839,26 @@ button {
 
 
 .viewer { cursor: pointer; }
+
+
+/* BROADCASTER BRANDING */
+.topbar-banner { position:absolute; inset:0; z-index:-2; display:none; width:100%; height:100%; object-fit:cover; object-position:center; }
+.topbar.has-banner .topbar-banner { display:block; }
+.topbar.has-banner::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(15,16,24,.94),rgba(15,16,24,.72) 55%,rgba(15,16,24,.5)); }
+.topbar > * { position:relative; z-index:1; }
+.brand-icon-image { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
+
+/* COLLECTION MUTATION EFFECTS: each mutation receives its own independent ring. */
+.collectible-avatar-wrap { position:relative; width:62px; height:62px; flex:0 0 62px; display:grid; place-items:center; }
+.collectible-avatar-wrap .collectible-art { position:relative; z-index:1; width:54px; height:54px; flex:0 0 54px; }
+.collectible-avatar-wrap .collection-user-avatar { width:54px; height:54px; }
+.mutation-effects { position:absolute; inset:0; z-index:2; pointer-events:none; }
+.mutation-effect { position:absolute; inset:calc(var(--effect-index,0) * -3px); box-sizing:border-box; border:2px solid transparent; border-radius:50%; }
+.mutation-effect.mutation-golden { border-color:#f5d77e; box-shadow:0 0 7px rgba(245,215,126,.75); }
+.mutation-effect.mutation-frozen { border-color:#b9efff; box-shadow:0 0 8px rgba(120,204,233,.8); }
+.mutation-effect.mutation-void { border-color:#a987ed; box-shadow:0 0 8px rgba(130,85,214,.8); }
+.mutation-effect.mutation-rainbow { border-color:#e2a7ec; box-shadow:0 0 9px rgba(181,154,255,.8); animation:rainbow-mutation-glow 3s linear infinite; }
+.mutation-effect.mutation-celestial { inset:-5px -2px 3px; border-color:#b4fbff; box-shadow:0 -4px 10px rgba(98,201,230,.9); }
+.mutation-effect.mutation-corrupted { border-color:#ff526b; box-shadow:2px 0 7px rgba(255,38,63,.85),-2px 0 7px rgba(181,43,131,.7); }
+.mutation-effect.mutation-just_ { border-color:#ff263f; box-shadow:0 0 11px rgba(255,38,63,.95); }
+@keyframes rainbow-mutation-glow { 0%,100% { filter:hue-rotate(0deg); } 50% { filter:hue-rotate(90deg); } }
