@@ -10,6 +10,7 @@ const activities = [
     {
         catcher: "PlayerOne",
         target: "PlayerTwo",
+        tier: "Absolute",
         rarity: 250,
         mutation: null,
         type: "catch",
@@ -18,6 +19,7 @@ const activities = [
     {
         catcher: "StarGazer",
         target: "Moonlight",
+        tier: "Mythic",
         rarity: 10000,
         mutation: "Golden",
         type: "special",
@@ -26,6 +28,7 @@ const activities = [
     {
         catcher: "NightOwl",
         target: "PixelFox",
+        tier: "Transcendent",
         rarity: 500,
         mutation: null,
         type: "catch",
@@ -34,6 +37,7 @@ const activities = [
     {
         catcher: "Crimson",
         target: "DarkMatter",
+        tier: "Legendary",
         rarity: 25000,
         mutation: "Void",
         type: "special",
@@ -42,6 +46,7 @@ const activities = [
     {
         catcher: "Moonlight",
         target: "StarGazer",
+        tier: "Mythic",
         rarity: 1000,
         mutation: null,
         type: "catch",
@@ -50,6 +55,7 @@ const activities = [
     {
         catcher: "PlayerOne",
         target: "NightOwl",
+        tier: "Absolute",
         rarity: 100000,
         mutation: "Celestial",
         type: "special",
@@ -158,13 +164,17 @@ function displayFeed() {
             const mutationClass = `mutation-${mutation.toLowerCase().replace(/[^a-z0-9_-]/g, "")}`;
             return `<span class="mutation-label ${mutationClass}">${mutation}</span>`;
         }).join('<span class="activity-separator"> + </span>');
+        const tierText = activity.tier
+            ? `<span class="rarity-tier">${activity.tier}</span>`
+            : "";
 
         item.innerHTML = `
             <div class="activity-copy">
                 <div class="activity-main">
                     <strong>${activity.catcher}</strong>
                     <span>has caught</span>
-                    ${mutations.length ? `${mutationText}<span> </span>` : ""}
+                    ${mutations.length ? `${mutationText} ` : ""}
+                    ${tierText ? `${tierText} ` : ""}
                     <strong>${activity.target}</strong>
                 </div>
                 <p class="activity-meta"><span>${rarityText}</span></p>
