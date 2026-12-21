@@ -47,5 +47,7 @@ test("local relay is restricted to the broadcaster and only forwards Streamer.bo
     assert.match(live, /Twitch\.ext\.send\("broadcast"/);
     assert.match(live, /setTimeout\(sendNextPubSub, 1000\)/);
     assert.match(live, /CompressionStream/);
-    assert.match(read("live.html"), /cdn\.jsdelivr\.net\/npm\/@streamerbot\/client@2\.0\.2/);
+    assert.match(read("live.html"), /src="streamerbot-client\\.js"/);
+    assert.equal(existsSync(new URL("streamerbot-client.js", base)), true);
+    assert.doesNotMatch(read("live.html"), /cdn\\.jsdelivr\\.net/);
 });
