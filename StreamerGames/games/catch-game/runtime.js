@@ -152,7 +152,7 @@ if (window.Twitch && window.Twitch.ext) {
         // This special case is safe because the token role is broadcaster.
         if (!linkedId && role === "broadcaster") {
             const broadcasterTokenId = String((auth && auth.userId) || "");
-            if (/^U\\d+$/.test(broadcasterTokenId))
+            if (/^U\d+$/.test(broadcasterTokenId))
                 linkedId = broadcasterTokenId.slice(1);
         }
 
