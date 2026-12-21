@@ -60,7 +60,9 @@
 
     const stats = document.querySelector(".profile-stats");
     const progress = profiles.getProgressToNextLevel(profile.successfulCatches || 0);
-    const mutationLuck = profiles.getConfiguredMutationLuck(progress.level, config.catcherProgression);
+    const progressionRow = config.catcherProgression.find(row => row.level === progress.level);
+    const lastProgressionRow = config.catcherProgression[config.catcherProgression.length - 1];
+    const mutationLuck = progressionRow ? progressionRow.mutationLuck : lastProgressionRow.mutationLuck + (progress.level - lastProgressionRow.level) * 0.01;
     const rarity = difficulty.calculateDifficulty(profile, config);
     const unique = engine.getBestUniqueCollectibles(profile.collection || []).length;
     if (stats) stats.innerHTML =
