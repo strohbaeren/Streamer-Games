@@ -16,7 +16,7 @@ assert.equal(engine.getCombinedOddsDenominator(10, ['Golden']), 1 / (0.1 * 0.15)
 
 const fixedRandom = values => { let index = 0; return () => values[index++ % values.length]; };
 const trait = engine.rollTrait(fixedRandom([0.995, 0]));
-assert.deepEqual(trait, { tier: 'Mythic', trait: 'Unobtainable' });
+assert.deepEqual(trait, { tier: 'Mythic', trait: 'Critical' });
 const mutations = engine.rollMutations(null, 0, fixedRandom([0, 0, 0, 0, 0, 0, 0]));
 assert.deepEqual(mutations, ['Golden', 'Frozen', 'Void', 'Rainbow', 'Celestial', 'Corrupted', 'Just_']);
 
