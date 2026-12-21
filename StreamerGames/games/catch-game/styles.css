@@ -396,59 +396,22 @@ button {
     gap: 7px;
 }
 
-.activity-item {
-    padding: 13px;
-    display: flex;
-    align-items: flex-start;
-    gap: 11px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-}
-
-.activity-icon {
-    width: 32px;
-    height: 32px;
-    flex: 0 0 auto;
-    display: grid;
-    place-items: center;
-    border-radius: 7px;
-    background: var(--surface-raised);
-    color: var(--accent);
-    font-size: 16px;
-}
-
-.activity-icon.mutation {
-    color: var(--gold);
-    background: rgba(231,188,103,0.1);
-}
-
-.activity-copy {
-    min-width: 0;
-    flex: 1;
-    line-height: 1.5;
-}
-
-.activity-copy strong {
-    font-size: 11px;
-}
-
-.activity-copy p {
-    margin: 3px 0 0;
-    color: var(--muted);
-    font-size: 10px;
-}
-
-.activity-time {
-    flex: 0 0 auto;
-    color: var(--muted);
-    font-size: 9px;
-}
-
-.mutation-label {
-    color: var(--gold);
-    font-weight: 700;
-}
+.activity-item { padding: 11px 13px; display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 7px; }
+.activity-copy { min-width: 0; flex: 1; line-height: 1.5; }
+.activity-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; font-size: 11px; }
+.activity-main strong { color: var(--text); font-size: 11px; }
+.activity-main > span { color: var(--muted); font-size: 10px; }
+.activity-meta { margin: 4px 0 0; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: var(--muted); font-size: 10px; }
+.activity-separator { color: var(--muted); }
+.activity-time { flex: 0 0 auto; color: var(--muted); font-size: 9px; }
+.mutation-label { font-weight: 700; }
+.mutation-golden { color: #e7bc67; }
+.mutation-frozen { color: #8bd9f5; }
+.mutation-void { color: #b59aff; }
+.mutation-rainbow { background: linear-gradient(90deg, #ff7b9c, #e7bc67, #8bd9f5, #b59aff); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.mutation-celestial { color: #72d9e8; }
+.mutation-corrupted { color: #e47f88; }
+.mutation-just_ { color: #ff4d5e; }
 
 .empty-state {
     min-height: 120px;
