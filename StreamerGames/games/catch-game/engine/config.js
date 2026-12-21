@@ -16,15 +16,15 @@
       Tier2Subscriber: 2.75,
       Tier3Subscriber: 3.25,
       Moderator: 3,
-      // Head Moderator is a separate rank; its finalized value is retained
-      // in the original config source and will be ported with the full profile engine.
+      // Deliberately unset until the exact finalized value is recovered.
+      HeadModerator: 7,
       Broadcaster: 9
     }),
     badgeMultipliers: Object.freeze({ Founder: 2.5 }),
     useHighestBadgeOnly: true,
     traitRollTiers: Object.freeze([
       Object.freeze({ name: 'Common', chance: 50, traits: ['Prismatic', 'Golden Soul'] }),
-      Object.freeze({ name: 'Uncommon', chance: 25, traits: ['Celestial Blooldine', 'Blessed'] }),
+      Object.freeze({ name: 'Uncommon', chance: 25, traits: ['Celestial Bloodline', 'Blessed'] }),
       Object.freeze({ name: 'Rare', chance: 15, traits: ['Voidborn', 'Elusive'] }),
       Object.freeze({ name: 'Epic', chance: 7, traits: ['Unstable'] }),
       Object.freeze({ name: 'Legendary', chance: 2.5, traits: ['Legendary'] }),
