@@ -412,8 +412,13 @@ button {
 .activity-main > span { color: var(--muted); font-size: 10px; }
 .activity-meta { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
 .activity-time { flex: 0 0 auto; color: var(--muted); font-size: 9px; }
-.activity-main .activity-main .mutation-label {
-    font-weight: 700;
+.activity-main .mutation-label {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: transparent;
+    background-color: transparent;
     background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
