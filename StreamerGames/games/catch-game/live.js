@@ -97,7 +97,19 @@ function sendNextPubSub() {
 }
 
 function handleCustomEvent(payload) {
-    const envelope = payload && payload.data ? payload.data : {};
+    // CPH.WebsocketBroadcastJson emits General.Custom.data as a JSON string.
+    // Accept both string and object payloads so valid game events are not dropped.
+    let envelope = payload && payload.data != null ? payload.data : null;
+    if (typeof envelope === "string") {
+        try {
+            envelope = JSON.parse(envelope);
+        } catch (error) {
+            console.warn("Streamer.bot sent an invalid Catch Game custom event:", error);
+            return;
+        }
+    }
+    if (!envelope || typeof envelope !== "object") return;
+
     if (envelope.event === "CatchGame" && envelope.data) {
         enqueuePubSub({ kind: "catchgame.event", data: envelope.data }, true);
     } else if (envelope.event === "CatchGameSnapshot" && envelope.data && envelope.data.type === "snapshot") {
