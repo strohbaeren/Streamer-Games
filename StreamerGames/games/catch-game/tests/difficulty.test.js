@@ -33,7 +33,12 @@ assert.equal(moderator.moderatorMultiplier, 1.4);
 const headModWithoutConfiguredRank = {
   ...base, moderator: { isModerator: true, isHeadModerator: true }
 };
-const headModerator = difficulty.calculateDifficulty({\n  ...headModWithoutConfiguredRank,\n  moderator: { isModerator: true, isHeadModerator: true }\n}, progression, { now });\nassert.equal(headModerator.rankName, 'HeadModerator');\nassert.equal(headModerator.rankMultiplier, 7);
+const headModerator = difficulty.calculateDifficulty({
+  ...headModWithoutConfiguredRank,
+  moderator: { isModerator: true, isHeadModerator: true }
+}, progression, { now });
+assert.equal(headModerator.rankName, 'HeadModerator');
+assert.equal(headModerator.rankMultiplier, 7);
 
 const manual = difficulty.calculateDifficulty({
   ...base, manualCatchChancePercent: 12.5
