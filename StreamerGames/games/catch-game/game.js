@@ -92,7 +92,7 @@ function displayFeed() {
         return;
     }
 
-    [...visibleActivities].reverse().forEach((activity) => {
+    visibleActivities.forEach((activity) => {
         const item = document.createElement("div");
 
         item.className = `activity-item${activity.type === "failed" ? " failed-activity" : ""}`;
@@ -469,7 +469,7 @@ window.CatchGameUI = {
             if (avatar) avatar.textContent = player ? String(player.displayName || "?").slice(0, 1).toUpperCase() : "—";
             if (place) place.textContent = player ? rank : "—";
             if (name) name.textContent = player ? (player.displayName || "Unknown") : "Waiting";
-            if (points) points.textContent = player ? Number(player.rarityPoints || 0).toLocaleString() + " pts" : "—";
+            if (points) points.textContent = player ? Math.round(Number(player.rarityPoints || 0)).toLocaleString() + " pts" : "—";
             if (unique) unique.textContent = player ? Number(player.uniquePeople || 0) + " unique people" : "No data yet";
         });
 
@@ -478,7 +478,7 @@ window.CatchGameUI = {
         list.innerHTML = '<div class="leaderboard-header"><span>PLAYER</span><span>COLLECTION POINTS</span><span>UNIQUE PEOPLE</span></div>' +
             rows.slice(3).map((player) => '<div class="leader-row"><span class="leader-name"><b>' +
                 String(player.rank).padStart(2, "0") + '</b> ' + String(player.displayName || "Unknown") +
-                '</span><strong class="leader-points">' + Number(player.rarityPoints || 0).toLocaleString() +
+                '</span><strong class="leader-points">' + Math.round(Number(player.rarityPoints || 0)).toLocaleString() +
                 '</strong><span class="leader-unique">' + Number(player.uniquePeople || 0) + '</span></div>').join("");
         if (rows.length <= 3) list.innerHTML += '<p class="empty-state">No additional players yet.</p>';
     },
