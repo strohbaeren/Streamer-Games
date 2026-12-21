@@ -33,10 +33,13 @@ test("viewer UI tells users to issue commands in Twitch chat", () => {
 test("local relay is restricted to the broadcaster and only forwards Streamer.bot output", () => {
     const live = read("live.js");
     assert.match(live, /twitchRole === "broadcaster"/);
-    assert.match(live, /ws:\/\//);
+    assert.match(live, /new window\.StreamerbotClient/);
+    assert.match(live, /client\.on\("General\.Custom"/);
+    assert.match(live, /doAction\(snapshotActionId\)/);
     assert.match(live, /kind: "catchgame\.event"/);
     assert.match(live, /kind: "catchgame\.snapshot\.chunk"/);
     assert.match(live, /Twitch\.ext\.send\("broadcast"/);
     assert.match(live, /setTimeout\(sendNextPubSub, 1000\)/);
     assert.match(live, /CompressionStream/);
+    assert.match(read("live.html"), /cdn\.jsdelivr\.net\/npm\/@streamerbot\/client@2\.0\.2/);
 });
