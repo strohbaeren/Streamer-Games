@@ -2,7 +2,7 @@ name: Catch Game display-only security tests
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
     paths:
       - "StreamerGames/games/catch-game/**"
