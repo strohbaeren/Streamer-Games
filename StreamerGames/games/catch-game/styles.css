@@ -412,19 +412,33 @@ button {
 .activity-main > span { color: var(--muted); font-size: 10px; }
 .activity-meta { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
 .activity-time { flex: 0 0 auto; color: var(--muted); font-size: 9px; }
-.activity-main .mutation-label { font-weight: 700; }
-.activity-main .mutation-golden { color: #e7bc67; }
-.activity-main .mutation-frozen { color: #8bd9f5; }
-.activity-main .mutation-void { color: #b59aff; }
-.activity-main .mutation-rainbow {
-    background: linear-gradient(90deg, #ff7b9c, #e7bc67, #8bd9f5, #b59aff);
+.activity-main .activity-main .mutation-label {
+    font-weight: 700;
     background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
-.activity-main .mutation-celestial { color: #72d9e8; }
-.activity-main .mutation-corrupted { color: #e47f88; }
-.activity-main .mutation-just_ { color: #ff4d5e; }
+.activity-main .mutation-golden {
+    background-image: linear-gradient(110deg, #a87527 0%, #f5d77e 48%, #c18a32 100%);
+}
+.activity-main .mutation-frozen {
+    background-image: linear-gradient(110deg, #4c9fc8 0%, #d9f7ff 52%, #78cce9 100%);
+}
+.activity-main .mutation-void {
+    background-image: linear-gradient(110deg, #7042b8 0%, #d0b8ff 52%, #8255d6 100%);
+}
+.activity-main .mutation-rainbow {
+    background-image: linear-gradient(90deg, #ff7b9c, #e7bc67, #8bd9f5, #b59aff);
+}
+.activity-main .mutation-celestial {
+    background-image: linear-gradient(110deg, #268da8 0%, #b4fbff 50%, #62c9e6 100%);
+}
+.activity-main .mutation-corrupted {
+    background-image: linear-gradient(100deg, #74152f 0%, #ff526b 42%, #b52b83 72%, #35102f 100%);
+}
+.activity-main .mutation-just_ {
+    background-image: linear-gradient(100deg, #080808 0%, #3a090d 38%, #ff263f 78%, #ff7180 100%);
+}
 
 .empty-state {
     min-height: 120px;
