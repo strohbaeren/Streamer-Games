@@ -1,6 +1,6 @@
 # Catch Game Extension Backend (EBS)
 
-This is the first server-side foundation for the Twitch Video Component.
+This is the server-side foundation for the Twitch Video Component.
 
 ## Requirements
 
@@ -28,15 +28,17 @@ Optional CORS allowlist:
 requests without an Origin header are allowed for local server-to-server tests,
 but browser cross-origin requests are not granted CORS access.
 
-## Security
+## Security and persistence
 
 - The extension secret is read only from the server environment; never put it in
   frontend JavaScript, Git, or a public hosting setting.
 - Every session request verifies the JWT signature, HS256 algorithm, expiry,
   issue time, extension audience, channel ID, role, and viewer identity.
-- The frontend's opaque user ID is not a substitute for a Twitch user ID. The
-  eventual player store must support anonymous/opaque identities until viewers
-  grant a full identity, if applicable.
+- The persistent JSON store partitions players and recent activity by Twitch
+  channel. It supports numeric Twitch user IDs and opaque viewer IDs.
+- Store the data file outside the public web root on a host with persistent disk.
+  The JSON adapter is for one backend process; do not run multiple replicas
+  against the same file. Back up the file regularly.
 - Responses are marked `no-store`.
 - The JSON store keeps each Twitch channel's players and recent activity in a
   separate channel partition. It supports numeric Twitch IDs and opaque viewer IDs.
