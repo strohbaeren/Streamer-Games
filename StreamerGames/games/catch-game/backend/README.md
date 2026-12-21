@@ -38,8 +38,12 @@ but browser cross-origin requests are not granted CORS access.
   eventual player store must support anonymous/opaque identities until viewers
   grant a full identity, if applicable.
 - Responses are marked `no-store`.
-- This initial slice intentionally exposes identity only. Game actions and
-  persistent storage are added after the server authentication boundary is
-  established and tested.
+- The JSON store keeps each Twitch channel's players and recent activity in a
+  separate channel partition. It supports numeric Twitch IDs and opaque viewer IDs.
+- The file must live on a host with a persistent disk. The store is designed for
+  one backend process; do not run multiple replicas against the same JSON file.
+- Back up the data file regularly and keep it outside the public web root.
+- This slice adds the storage foundation only; game actions are wired in the next
+  API implementation slice.
 
 Twitch reference: https://dev.twitch.tv/docs/extensions/building/
