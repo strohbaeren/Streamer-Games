@@ -48,9 +48,21 @@ function applySnapshot(snapshot) {
     window.CatchGameUI?.renderPublicConfig(state.publicConfig);
     window.CatchGameUI?.renderLeaderboard(state.leaderboard);
 
-    const preferred = state.players.find((player) =>
-        String(player.twitchUserId || "") === String(selectedProfileId || viewerId)
-    );
+    const profileLookupId = String(selectedProfileId || viewerId || "");
+    const preferred = profileLookupId
+        ? state.players.find((player) =>
+            String(player.twitchUserId || "").trim() === profileLookupId.trim()
+        )
+        : null;
+    console.info("Catch Game snapshot applied:", {
+        viewerId,
+        selectedProfileId,
+        profileLookupId,
+        players: state.players.length,
+        leaderboard: state.leaderboard.length,
+        viewerProfileFound: !!preferred,
+        availablePlayerIds: state.players.map((player) => String(player.twitchUserId || ""))
+    });
     const profile = preferred || null;
     if (profile) {
         selectedProfileId = String(profile.twitchUserId || "");
@@ -142,8 +154,12 @@ window.addEventListener("catchgame:profile-search", (event) => selectProfile(eve
 
 if (window.Twitch && window.Twitch.ext) {
     window.Twitch.ext.onAuthorized((auth) => {
-        viewerId = String(auth && auth.userId ? auth.userId : "");
+        viewerId = String(auth && auth.userId ? auth.userId : "").trim();
         if (!selectedProfileId) selectedProfileId = viewerId;
+        console.info("Catch Game Twitch authorization:", {
+            viewerId,
+            hasViewerId: !!viewerId
+        });
     });
     window.Twitch.ext.listen("broadcast", onBroadcast);
 }
