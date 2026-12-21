@@ -37,4 +37,6 @@ test("local relay is restricted to the broadcaster and only forwards Streamer.bo
     assert.match(live, /kind: "catchgame\.event"/);
     assert.match(live, /kind: "catchgame\.snapshot\.chunk"/);
     assert.match(live, /Twitch\.ext\.send\("broadcast"/);
+    assert.match(live, /setTimeout\(sendNextPubSub, 1000\)/);
+    assert.match(live, /CompressionStream/);
 });
