@@ -16,8 +16,8 @@
       Tier2Subscriber: 2.75,
       Tier3Subscriber: 3.25,
       Moderator: 3,
-      // Head Moderator is a separate rank; its finalized value is retained
-      // in the original config source and will be ported with the full profile engine.
+      // Deliberately unset until the exact finalized value is recovered.
+      HeadModerator: null,
       Broadcaster: 9
     }),
     badgeMultipliers: Object.freeze({ Founder: 2.5 }),
