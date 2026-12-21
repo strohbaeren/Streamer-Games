@@ -1,21 +1,34 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111318"><title>Catch Game Settings</title>
-<style>
-:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#111318;color:#f1f0f8}*{box-sizing:border-box}body{margin:0;padding:28px 18px}main{width:min(100%,680px);margin:0 auto}h1{margin:0 0 8px;font-size:23px}.intro{margin:0 0 24px;color:#a8a6b8;font-size:13px;line-height:1.6}.field{margin:18px 0;padding:18px;background:#1b1d26;border:1px solid #30313e;border-radius:10px}label{display:block;margin-bottom:8px;font-size:13px;font-weight:700}input{width:100%;padding:11px 12px;color:#f1f0f8;background:#111318;border:1px solid #414252;border-radius:7px;font:inherit;font-size:13px}input:focus{outline:2px solid #9b86f5;outline-offset:2px}.help{margin:8px 0 0;color:#a8a6b8;font-size:11px;line-height:1.5}.preview{display:flex;align-items:center;gap:12px;min-height:60px;margin-top:13px;padding:10px;background:#12141b;border-radius:7px}.icon-preview{width:42px;height:42px;display:grid;place-items:center;overflow:hidden;border-radius:9px;background:#29263c;color:#b6a6ff;font-weight:800}.icon-preview img{width:100%;height:100%;object-fit:cover}.banner-preview{width:100%;height:92px;display:grid;place-items:center;overflow:hidden;border-radius:7px;background:linear-gradient(110deg,#29263c,#1a2938);color:#a8a6b8;font-size:11px}.banner-preview img{width:100%;height:100%;object-fit:cover}.actions{display:flex;align-items:center;gap:12px;margin-top:22px}button{padding:11px 18px;border:0;border-radius:7px;background:#8c79e8;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}button:disabled{opacity:.55;cursor:wait}#status{color:#a8a6b8;font-size:12px;line-height:1.5}#status.error{color:#ff8795}
-</style></head><body><main>
-<h1>Catch Game Branding</h1><p class="intro">Personalize the Catch Game panel for your channel. Paste direct, publicly accessible HTTPS image links below, then save. Leave a field empty to use the default design.</p>
-<section class="field"><label for="icon-url">Game icon image URL</label><input id="icon-url" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com/catch-game-icon.png" maxlength="2048"><p class="help">Square images work best. This replaces the small C icon in the top bar.</p><div class="preview"><div class="icon-preview" id="icon-preview">C</div><span>Icon preview</span></div></section>
-<section class="field"><label for="banner-url">Header banner image URL</label><input id="banner-url" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com/catch-game-banner.jpg" maxlength="2048"><p class="help">A wide image works best. It appears behind the Catch Game title in the top bar.</p><div class="banner-preview" id="banner-preview">Banner preview</div></section>
-<div class="actions"><button id="save" type="button" disabled>Save branding</button><span id="status" role="status" aria-live="polite">Connecting to Twitch…</span></div>
-</main>
-<script src="https://extension-files.twitch.tv/helper/v1/twitch-ext.min.js"></script>
-<script>
-"use strict";
-const iconInput=document.getElementById("icon-url"),bannerInput=document.getElementById("banner-url"),iconPreview=document.getElementById("icon-preview"),bannerPreview=document.getElementById("banner-preview"),saveButton=document.getElementById("save"),status=document.getElementById("status");let authorized=false;
-function validImageUrl(value){if(!value)return true;try{return new URL(value).protocol==="https:"}catch(_){return false}}
-function preview(input,container,fallback){container.replaceChildren();const value=input.value.trim();if(!value||!validImageUrl(value)){container.textContent=fallback;return}const image=document.createElement("img");image.src=value;image.alt="";image.referrerPolicy="no-referrer";image.addEventListener("error",()=>{container.textContent="Image could not be loaded"},{once:true});container.appendChild(image)}
-iconInput.addEventListener("input",()=>preview(iconInput,iconPreview,"C"));bannerInput.addEventListener("input",()=>preview(bannerInput,bannerPreview,"Banner preview"));
-function loadSavedConfiguration(){const segment=window.Twitch?.ext?.configuration?.broadcaster;if(!segment?.content)return;try{const saved=JSON.parse(segment.content);iconInput.value=typeof saved.iconUrl==="string"?saved.iconUrl:"";bannerInput.value=typeof saved.bannerUrl==="string"?saved.bannerUrl:"";preview(iconInput,iconPreview,"C");preview(bannerInput,bannerPreview,"Banner preview");status.textContent="Your saved branding is loaded.";status.classList.remove("error")}catch(_){status.textContent="Saved settings could not be read. Enter new URLs and save.";status.classList.add("error")}}
-if(window.Twitch?.ext){window.Twitch.ext.onAuthorized(()=>{authorized=true;saveButton.disabled=false;status.textContent="Connected. Your branding is ready to edit"});window.Twitch.ext.configuration?.onChanged(loadSavedConfiguration)}else{status.textContent="Twitch Extension helper did not load.";status.classList.add("error")}
-saveButton.addEventListener("click",()=>{const iconUrl=iconInput.value.trim(),bannerUrl=bannerInput.value.trim();if(!authorized||!window.Twitch?.ext?.configuration?.set){status.textContent="Not connected to Twitch yet. Please wait and try again.";status.classList.add("error");return}if(!validImageUrl(iconUrl)||!validImageUrl(bannerUrl)){status.textContent="Use valid HTTPS image URLs, or leave the field blank.";status.classList.add("error");return}const config=JSON.stringify({iconUrl,bannerUrl});if(new TextEncoder().encode(config).length>4500){status.textContent="Those URLs are too long. Please use shorter image links.";status.classList.add("error");return}window.Twitch.ext.configuration.set("broadcaster","1",config);status.textContent="Branding saved. It will appear in your Catch Game extension.";status.classList.remove("error")});
-</script></body></html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111318">
+    <title>Catch Game Settings</title>
+    <link rel="stylesheet" href="config.css">
+</head>
+<body>
+    <main>
+        <h1>Catch Game Branding</h1>
+        <p class="intro">Personalize the Catch Game panel for your channel. Paste direct, publicly accessible HTTPS image links below, then save. Leave a field empty to use the default design.</p>
+        <section class="field">
+            <label for="icon-url">Game icon image URL</label>
+            <input id="icon-url" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com/catch-game-icon.png" maxlength="2048">
+            <p class="help">Square images work best. This replaces the small C icon in the top bar.</p>
+            <div class="preview"><div class="icon-preview" id="icon-preview">C</div><span>Icon preview</span></div>
+        </section>
+        <section class="field">
+            <label for="banner-url">Header banner image URL</label>
+            <input id="banner-url" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com/catch-game-banner.jpg" maxlength="2048">
+            <p class="help">A wide image works best. It appears behind the Catch Game title in the top bar.</p>
+            <div class="banner-preview" id="banner-preview">Banner preview</div>
+        </section>
+        <div class="actions">
+            <button id="save" type="button" disabled>Save branding</button>
+            <span id="status" role="status" aria-live="polite">Connecting to Twitch…</span>
+        </div>
+    </main>
+    <script src="https://extension-files.twitch.tv/helper/v1/twitch-ext.min.js"></script>
+    <script src="config.js"></script>
+</body>
+</html>
