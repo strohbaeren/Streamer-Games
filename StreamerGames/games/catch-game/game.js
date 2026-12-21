@@ -213,34 +213,7 @@ mutationFilter.addEventListener("change", displayFeed);
 failedCatchFilter.addEventListener("change", displayFeed);
 rarityFilter.addEventListener("input", displayFeed);
 
-// =========================================
-// COMMAND INPUT - VISUAL DEMO ONLY
-// =========================================
-
-const catchForm = document.getElementById("catch-form");
-const catchInput = document.getElementById("catch-input");
-
-catchForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-
-    const command = catchInput.value.trim();
-
-    if (!command) {
-        return;
-    }
-
-    if (!command.toLowerCase().startsWith("!catch ")) {
-        catchInput.setCustomValidity("Enter a !catch command.");
-        catchInput.reportValidity();
-        catchInput.setCustomValidity("");
-        return;
-    }
-
-    document.getElementById("command-note").textContent =
-        "Preview only — real catching is not connected yet.";
-
-    catchInput.value = "";
-});
+// Catch actions are provided by the in-extension runtime.
 
 // =========================================
 // COLLECTION
