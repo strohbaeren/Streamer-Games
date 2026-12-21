@@ -184,10 +184,19 @@
             <!-- COLLECTIONS -->
             <section class="screen" id="collections">
 
-<div class="collection-toolbar">
+                <div class="profile-search collection-player-search">
+                    <span>⌕</span>
+                    <input type="text" placeholder="Search a Twitch username (e.g. streamelements)..."
+                        id="collection-player-search" autocomplete="off">
+                </div>
+                <div class="collection-player-status" id="collection-player-status">
+                    Search for a player to view their collection.
+                </div>
+
+                <div class="collection-toolbar">
                     <div class="profile-search">
                         <span>⌕</span>
-                        <input type="text" placeholder="Search collections..."
+                        <input type="text" placeholder="Filter this collection..."
                             id="collection-search">
                     </div>
                     <select id="collection-sort">
