@@ -1818,3 +1818,32 @@ button {
 #feed.screen.active {
     min-height: 0;
 }
+
+
+/* TWITCH PROFILE PHOTOS */
+.viewer-avatar,
+.large-avatar,
+.podium-avatar {
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+}
+.twitch-avatar-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+}
+.collection-user-avatar {
+    display: block;
+    width: 58px;
+    height: 58px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+.collectible-art:has(.collection-user-avatar) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
