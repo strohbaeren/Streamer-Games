@@ -63,19 +63,34 @@ async function authenticateFromHello(message) {
 }
 
 let pendingAuthId = null;
+let pendingEventsId = null;
 let pendingSubscribeId = null;
 let pendingSnapshotId = null;
 
 function finishConnection() {
     if (authenticated || subscribed) return;
     authenticated = true;
+    pendingEventsId = requestId("catchgame-events");
+    sendRequest({ request: "GetEvents", id: pendingEventsId });
+    setStatus("Connected. Checking available Streamer.bot events…", "good");
+}
+
+function subscribeToCustomEvents(eventMap) {
+    const categories = Object.keys(eventMap || {});
+    const category = categories.find((name) =>
+        Array.isArray(eventMap[name]) && eventMap[name].some((value) => String(value).toLowerCase() === "custom")
+    );
+    if (!category) {
+        setStatus("This Streamer.bot instance did not report the Custom event category.", "warning");
+        return;
+    }
     pendingSubscribeId = requestId("catchgame-subscribe");
     sendRequest({
         request: "Subscribe",
         id: pendingSubscribeId,
-        events: { general: ["Custom"] }
+        events: { [category]: ["Custom"] }
     });
-    setStatus("Connected. Subscribing to Catch Game events…", "good");
+    setStatus("Connected. Subscribing to local Catch Game events…", "good");
 }
 
 function requestSnapshot() {
@@ -103,6 +118,12 @@ function handleLocalMessage(raw) {
             setStatus("Streamer.bot authentication failed. Check the WebSocket password.", "warning");
             if (socket) socket.close();
         }
+        return;
+    }
+
+    if (message.id && message.id === pendingEventsId) {
+        if (message.status === "ok" && message.events) subscribeToCustomEvents(message.events);
+        else setStatus("Could not read the available Streamer.bot events.", "warning");
         return;
     }
 
@@ -226,6 +247,7 @@ function connect() {
         authenticated = false;
         subscribed = false;
         pendingAuthId = null;
+        pendingEventsId = null;
         pendingSubscribeId = null;
         pendingSnapshotId = null;
         connectButton.disabled = false;
