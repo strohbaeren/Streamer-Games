@@ -103,8 +103,6 @@ const activityList = document.getElementById("activity-list");
 const mutationFilter = document.getElementById("mutation-filter");
 const rarityFilter = document.getElementById("rarity-filter");
 
-let activityType = "all";
-
 function displayFeed() {
     const mutationsOnly = mutationFilter.checked;
 
@@ -120,17 +118,7 @@ function displayFeed() {
 
         if (activity.rarity < minimumRarity) {
             return false;
-        }
-
-        if (activityType === "catches" && activity.type !== "catch") {
-            return false;
-        }
-
-        if (activityType === "special" && activity.type !== "special") {
-            return false;
-        }
-
-        return true;
+        }return true;
     });
 
     activityList.innerHTML = "";
@@ -189,19 +177,6 @@ function displayFeed() {
 
 mutationFilter.addEventListener("change", displayFeed);
 rarityFilter.addEventListener("input", displayFeed);
-
-document.querySelectorAll(".filter-button").forEach((button) => {
-    button.addEventListener("click", () => {
-        document.querySelectorAll(".filter-button").forEach((item) => {
-            item.classList.remove("active");
-        });
-
-        button.classList.add("active");
-        activityType = button.dataset.filter;
-
-        displayFeed();
-    });
-});
 
 // =========================================
 // COMMAND INPUT - VISUAL DEMO ONLY

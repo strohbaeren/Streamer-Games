@@ -1414,3 +1414,53 @@ button {
     background: var(--surface-hover);
     color: var(--text);
 }
+
+/* COMPACT VIDEO-COMPONENT CATCH FEED */
+@media (min-width: 601px) {
+    html, body { height: 100%; overflow: hidden; }
+    .catch-app {
+        height: 100vh; min-height: 0; display: flex;
+        flex-direction: column; overflow: hidden;
+    }
+    .topbar, .tabs { flex-shrink: 0; }
+    .main {
+        flex: 1; min-height: 0; padding: 12px 22px; overflow: hidden;
+    }
+    #feed.screen.active {
+        height: 100%; min-height: 0; display: flex; flex-direction: column;
+    }
+    .feed-live-row {
+        min-height: 22px; margin-bottom: 7px; display: flex; justify-content: flex-end;
+    }
+    .feed-live-row .live-indicator { padding: 4px 8px; font-size: 8px; }
+    #feed .filter-panel { flex: 0 0 auto; padding: 8px 11px; border-radius: 7px; }
+    #feed .filter-title { font-size: 8px; }
+    #feed .filter-controls { margin-top: 5px; gap: 14px; }
+    #feed .toggle-control, #feed .rarity-filter { min-height: 32px; }
+    #feed .toggle-control strong, #feed .rarity-filter strong { font-size: 10px; }
+    #feed .toggle-control small, #feed .rarity-filter small { margin-top: 2px; font-size: 9px; }
+    #feed .switch { width: 30px; height: 17px; }
+    #feed .switch::after { width: 11px; height: 11px; }
+    #feed .toggle-control input:checked + .switch::after { transform: translateX(13px); }
+    #feed .rarity-input input { width: 70px; padding: 5px 7px; }
+    #feed .feed-heading { flex: 0 0 auto; margin: 9px 0 6px; }
+    #feed .feed-heading strong { font-size: 11px; }
+    #feed .activity-list {
+        flex: 1 1 auto; min-height: 0; overflow: hidden; gap: 5px;
+    }
+    #feed .activity-item {
+        flex: 1 1 0; min-height: 0; padding: 6px 10px; align-items: center; gap: 9px;
+    }
+    #feed .activity-icon { width: 27px; height: 27px; font-size: 14px; }
+    #feed .activity-copy { font-size: 11px; line-height: 1.25; }
+    #feed .activity-copy p { margin: 2px 0 0; font-size: 9px; }
+    #feed .activity-time { font-size: 8px; }
+    #feed .command-area {
+        flex: 0 0 auto; position: static; margin-top: 8px; padding: 8px 10px;
+        border-radius: 7px; box-shadow: none;
+    }
+    #feed .command-description { margin-bottom: 5px; font-size: 9px; }
+    #feed .command-form input { padding: 8px 10px; font-size: 11px; }
+    #feed .command-form button { padding: 0 13px; }
+    #feed .command-note { margin-top: 5px; font-size: 8px; }
+}
