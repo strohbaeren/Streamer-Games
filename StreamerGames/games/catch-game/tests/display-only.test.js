@@ -1,0 +1,37 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const base = new URL("../", import.meta.url);
+const read = (path) => readFileSync(new URL(path, base), "utf8");
+
+test("viewer page does not load browser-side game engines or a write API", () => {
+    const html = read("index.html");
+    assert.match(html, /src="runtime\.js"/);
+    assert.doesNotMatch(html, /engine\/(config|core|difficulty|profiles|transactions|runtime|twitch-auth)\.js/);
+    assert.doesNotMatch(html, /CATCH_GAME_API_URL|fetch\(/i);
+});
+
+test("viewer runtime only listens for broadcaster PubSub messages", () => {
+    const runtime = read("runtime.js");
+    assert.match(runtime, /Twitch\.ext\.listen\("broadcast"/);
+    assert.doesNotMatch(runtime, /Twitch\.ext\.send\(/);
+    assert.doesNotMatch(runtime, /fetch\(|XMLHttpRequest|new WebSocket/i);
+    assert.doesNotMatch(runtime, /calculateDifficulty|rollMutation|executeCatch|catchChance/i);
+});
+
+test("viewer UI tells users to issue commands in Twitch chat", () => {
+    const game = read("game.js");
+    assert.match(game, /Streamer\.bot processes the real catch/);
+    assert.match(game, /Type !trait in Twitch chat/);
+    assert.doesNotMatch(game, /CatchGameConfig/);
+});
+
+test("local relay is restricted to the broadcaster and only forwards Streamer.bot output", () => {
+    const live = read("live.js");
+    assert.match(live, /twitchRole === "broadcaster"/);
+    assert.match(live, /ws:\/\//);
+    assert.match(live, /kind: "catchgame\.event"/);
+    assert.match(live, /kind: "catchgame\.snapshot\.chunk"/);
+    assert.match(live, /Twitch\.ext\.send\("broadcast"/);
+});
