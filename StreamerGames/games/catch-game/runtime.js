@@ -14,6 +14,7 @@ const pendingSnapshots = new Map();
 const liveEvents = [];
 let viewerId = "";
 let selectedProfileId = "";
+let selectedCollectionProfileId = "";
 
 function parseMessage(message) {
     if (typeof message === "string") {
@@ -79,13 +80,21 @@ function applySnapshot(snapshot) {
     if (profile) {
         selectedProfileId = String(profile.twitchUserId || "");
         window.CatchGameUI?.renderProfile(profile);
-        window.CatchGameUI?.setCollection(profile);
     } else {
         window.CatchGameUI?.clearProfile();
-        window.CatchGameUI?.setCollection(null);
         window.CatchGameUI?.showMessage(viewerId
             ? "No profile is linked to your Twitch account yet. Search for a player or use !catch in chat."
             : "Search for a player to view their public profile.");
+    }
+
+    const collectionProfile = selectedCollectionProfileId
+        ? state.players.find((player) => String(player.twitchUserId || "") === selectedCollectionProfileId)
+        : profile;
+    if (collectionProfile) {
+        selectedCollectionProfileId = String(collectionProfile.twitchUserId || "");
+        window.CatchGameUI?.setCollection(collectionProfile);
+    } else if (!selectedCollectionProfileId) {
+        window.CatchGameUI?.setCollection(null);
     }
 }
 
@@ -166,7 +175,28 @@ function selectProfile(query) {
     window.CatchGameUI?.showMessage("Showing " + (match.displayName || match.username) + "'s public profile.");
 }
 
+function selectCollectionProfile(query) {
+    const normalized = String(query || "").trim().replace(/^@/, "").toLowerCase();
+    if (!normalized) return;
+    const match = state.players.find((player) =>
+        String(player.username || "").toLowerCase() === normalized ||
+        String(player.displayName || "").toLowerCase() === normalized
+    );
+    if (!match) {
+        selectedCollectionProfileId = "";
+        window.CatchGameUI?.setCollection(null);
+        window.CatchGameUI?.showCollectionSearchMessage(
+            "Player not found in the published game data. Check the Twitch username and try again.",
+            true
+        );
+        return;
+    }
+    selectedCollectionProfileId = String(match.twitchUserId || "");
+    window.CatchGameUI?.setCollection(match);
+}
+
 window.addEventListener("catchgame:profile-search", (event) => selectProfile(event.detail));
+window.addEventListener("catchgame:collection-search", (event) => selectCollectionProfile(event.detail));
 
 if (window.Twitch && window.Twitch.ext) {
     window.Twitch.ext.onAuthorized((auth) => {
