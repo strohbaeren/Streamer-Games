@@ -134,6 +134,7 @@ function displayFeed() {
     );
 
     const visibleActivities = activities.filter((activity) => {
+        if (activity.type === "failed") return !hideFailedCatches;
         if (mutationsOnly && getActivityMutations(activity).length === 0) {
             return false;
         }
