@@ -23,7 +23,7 @@ The broadcaster live page is `live.html`. Set the Twitch Extension **Live Config
 
 The broadcaster opens the Live module in the Twitch Dashboard and connects it to Streamer.bot on the same computer:
 
-- Host: `127.0.0.1`
+- Host: `localhost`
 - Port: `8080` (unless changed in Streamer.bot)
 - WebSocket password: enter it into the page if authentication is enabled.
 
