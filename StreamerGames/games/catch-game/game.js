@@ -384,10 +384,12 @@ window.CatchGameUI = {
         displayCollection();
         const playerStatus = document.getElementById("collection-player-status");
         if (playerStatus) {
-            const playerName = profile?.displayName || profile?.username || "Selected player";
-            playerStatus.textContent = collection.length
-                ? "Showing " + playerName + "'s collection (" + collection.length + " catches)."
-                : playerName + " has no catches in their collection yet.";
+            const playerName = profile?.displayName || profile?.username || "";
+            playerStatus.textContent = !profile
+                ? "Search for a player to view their collection."
+                : (collection.length
+                    ? "Showing " + playerName + "'s collection (" + collection.length + " catches)."
+                    : playerName + " has no catches in their collection yet.");
             playerStatus.classList.remove("error");
         }
         const playerHeading = document.getElementById("collection-player-search");
