@@ -219,10 +219,12 @@ function displayCollection() {
             </div>
             <div class="collectible-details">
                 <strong>${item.name}</strong>
-                <small>${item.mutation || "No mutation"} · ${item.baseRarityTier || "Unclassified"}</small>
+                <small>${item.username ? "@" + item.username + " · " : ""}${item.mutation || "No mutation"} · ${item.baseRarityTier || "Unclassified"}</small>
                 <div class="rarity">1 / ${item.rarity.toLocaleString()}</div>
             </div>
         `;
+        const art = card.querySelector(".collectible-art");
+        if (item.profileImageUrl) setAvatarImage(art, item.profileImageUrl, item.icon, "collection-user-avatar");
         collectionGrid.appendChild(card);
     });
 
@@ -356,6 +358,22 @@ function renderPublicConfig(config) {
 displayFeed();
 displayCollection();
 
+function setAvatarImage(container, imageUrl, fallbackText, className = 'twitch-avatar-image') {
+    if (!container) return;
+    container.textContent = '';
+    if (imageUrl && /^https:\/\//i.test(String(imageUrl))) {
+        const image = document.createElement('img');
+        image.className = className;
+        image.src = imageUrl;
+        image.alt = '';
+        image.loading = 'lazy';
+        image.referrerPolicy = 'no-referrer';
+        image.addEventListener('error', () => { image.remove(); container.textContent = fallbackText || '?'; }, { once: true });
+        container.appendChild(image);
+    } else {
+        container.textContent = fallbackText || '?';
+    }
+}
 /* Read-only display API used by the Twitch PubSub client. */
 window.CatchGameUI = {
     setActivities(items) {
@@ -374,6 +392,8 @@ window.CatchGameUI = {
             const mutations = Array.isArray(item.mutations) ? item.mutations : [];
             return {
                 name: item.displayName || item.username || "Unknown",
+                username: item.username || "",
+                profileImageUrl: item.profileImageUrl || "",
                 rarity: Number(item.combinedOddsDenominator || item.baseOddsDenominator || 0),
                 baseRarityTier: item.baseRarityTier || "Unclassified",
                 mutation: mutations.join(" + ") || null,
@@ -403,13 +423,20 @@ window.CatchGameUI = {
             `;
         }
     },
+    setViewer(user) {
+        const username = document.getElementById("viewer-username");
+        const avatar = document.querySelector(".viewer-avatar");
+        const login = user?.login || user?.username || "";
+        if (username) username.textContent = login ? "@" + login : "Twitch Viewer";
+        setAvatarImage(avatar, user?.profile_image_url || user?.profileImageUrl || "", login ? login.slice(0, 1).toUpperCase() : "?");
+    },
     renderProfile(profile) {
         if (!profile) return;
         const name = profile.displayName || profile.username || "Unknown player";
         const identity = document.querySelector(".profile-identity h2");
         if (identity) identity.textContent = name;
         const avatar = document.querySelector(".large-avatar");
-        if (avatar) avatar.textContent = name.slice(0, 1).toUpperCase();
+        setAvatarImage(avatar, profile.profileImageUrl || "", name.slice(0, 1).toUpperCase());
 
         const stats = document.querySelector(".profile-stats");
         if (stats) {
@@ -492,7 +519,7 @@ window.CatchGameUI = {
             const name = card.querySelector("strong");
             const points = card.querySelector(".podium-points");
             const unique = card.querySelector("small");
-            if (avatar) avatar.textContent = player ? String(player.displayName || "?").slice(0, 1).toUpperCase() : "—";
+            if (avatar) setAvatarImage(avatar, player?.profileImageUrl || "", player ? String(player.displayName || "?").slice(0, 1).toUpperCase() : "—");
             if (place) place.textContent = player ? rank : "—";
             if (name) name.textContent = player ? (player.displayName || "Unknown") : "Waiting";
             if (points) points.textContent = player ? Math.round(Number(player.rarityPoints || 0)).toLocaleString() + " pts" : "—";
@@ -512,7 +539,7 @@ window.CatchGameUI = {
         const identity = document.querySelector(".profile-identity h2");
         if (identity) identity.textContent = "No profile selected";
         const avatar = document.querySelector(".large-avatar");
-        if (avatar) avatar.textContent = "?";
+        if (avatar) setAvatarImage(avatar, "", "?");
         const rankLabel = document.querySelector(".rank-label");
         if (rankLabel) rankLabel.textContent = "NO PROFILE";
         const stats = document.querySelector(".profile-stats");
