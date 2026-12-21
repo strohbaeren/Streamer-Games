@@ -41,7 +41,7 @@ function toActivity(event) {
 
 function renderActivities() {
     const mergedEvents = new Map();
-    [...state.events.map(toActivity).filter((activity) => activity.type !== "failed"), ...liveEvents].forEach((activity) => {
+    [...state.events.map(toActivity), ...liveEvents].forEach((activity) => {
         const key = activity.eventId || [activity.type, activity.catcher, activity.target, activity.time].join("|");
         mergedEvents.set(key, activity);
     });
@@ -146,15 +146,6 @@ function onBroadcast(target, contentType, rawMessage) {
             while (liveEvents.length > 50) liveEvents.shift();
         }
         renderActivities();
-
-        // Failed attempts are temporary notices. Successful catches remain in history.
-        if (activity.type === "failed" && activity.eventId) {
-            setTimeout(() => {
-                const index = liveEvents.findIndex((item) => item.eventId === activity.eventId);
-                if (index >= 0) liveEvents.splice(index, 1);
-                renderActivities();
-            }, 10000);
-        }
     }
 }
 
