@@ -208,23 +208,33 @@ function displayCollection() {
 
     pageResults.forEach((item) => {
         const card = document.createElement("div");
-        const mutationClass = item.mutation
-            ? `mutation-${item.mutation.toLowerCase().replace(/[^a-z0-9_-]/g, "")}`
-            : "";
+        const mutations = Array.isArray(item.mutations)
+            ? item.mutations
+            : (item.mutation ? String(item.mutation).split(/\s+\+\s+/) : []);
+        const mutationClass = mutations.map((name) => "mutation-" + String(name).toLowerCase().replace(/[^a-z0-9_-]/g, "")).join(" ");
 
         card.className = `collectible-card ${item.style || ""}`;
         card.innerHTML = `
-            <div class="collectible-art ${mutationClass}" aria-label="${item.mutation ? item.mutation + " mutation" : "No mutation"} avatar preview">
-                ${item.icon}
+            <div class="collectible-avatar-wrap">
+                <div class="collectible-art" aria-label="${mutations.length ? mutations.join(", ") + " mutations" : "No mutation"} avatar preview">${item.icon || "✦"}</div>
+                <div class="mutation-effects" aria-hidden="true"></div>
             </div>
             <div class="collectible-details">
                 <strong>${item.name}</strong>
-                <small>${item.username ? "@" + item.username + " · " : ""}${item.mutation || "No mutation"} · ${item.baseRarityTier || "Unclassified"}</small>
+                <small>${item.username ? "@" + item.username + " · " : ""}${mutations.join(" + ") || "No mutation"} · ${item.baseRarityTier || "Unclassified"}</small>
                 <div class="rarity">1 / ${item.rarity.toLocaleString()}</div>
             </div>
         `;
         const art = card.querySelector(".collectible-art");
-        if (item.profileImageUrl) setAvatarImage(art, item.profileImageUrl, item.icon, "collection-user-avatar");
+        if (item.profileImageUrl) setAvatarImage(art, item.profileImageUrl, item.icon || "✦", "collection-user-avatar");
+
+        const effects = card.querySelector(".mutation-effects");
+        mutations.forEach((name, index) => {
+            const effect = document.createElement("span");
+            effect.className = "mutation-effect mutation-" + String(name).toLowerCase().replace(/[^a-z0-9_-]/g, "");
+            effect.style.setProperty("--effect-index", String(index));
+            effects.appendChild(effect);
+        });
         collectionGrid.appendChild(card);
     });
 
@@ -342,8 +352,9 @@ function renderPublicConfig(config) {
     Object.entries(config?.mutationBaseChancePercent || {}).forEach(([name, chance]) => {
         const row = document.createElement("div");
         row.className = "rate-row";
+        const mutationClass = "mutation-" + String(name).toLowerCase().replace(/[^a-z0-9_-]/g, "");
         row.innerHTML = `
-            <span class="tier-dot mythic"></span>
+            <span class="tier-dot ${mutationClass}"></span>
             <strong>${name}</strong>
             <span>${Number(chance || 0)}%</span>
         `;
@@ -376,6 +387,45 @@ function setAvatarImage(container, imageUrl, fallbackText, className = 'twitch-a
 }
 /* Read-only display API used by the Twitch PubSub client. */
 window.CatchGameUI = {
+    applyBranding(config) {
+        const isHttpsUrl = (value) => {
+            try { return new URL(String(value || "")).protocol === "https:"; }
+            catch (_) { return false; }
+        };
+        const iconUrl = isHttpsUrl(config?.iconUrl) ? String(config.iconUrl) : "";
+        document.querySelectorAll(".brand-icon").forEach((container) => {
+            container.replaceChildren();
+            if (!iconUrl) { container.textContent = "C"; return; }
+            const image = document.createElement("img");
+            image.className = "brand-icon-image";
+            image.src = iconUrl;
+            image.alt = "Catch Game";
+            image.referrerPolicy = "no-referrer";
+            image.addEventListener("error", () => { container.textContent = "C"; }, { once: true });
+            container.appendChild(image);
+        });
+
+        const bannerUrl = isHttpsUrl(config?.bannerUrl) ? String(config.bannerUrl) : "";
+        document.querySelectorAll(".topbar").forEach((topbar) => {
+            let image = topbar.querySelector(".topbar-banner");
+            if (!image && bannerUrl) {
+                image = document.createElement("img");
+                image.className = "topbar-banner";
+                image.alt = "";
+                image.setAttribute("aria-hidden", "true");
+                topbar.prepend(image);
+            }
+            if (!image) return;
+            if (!bannerUrl) {
+                image.remove();
+                topbar.classList.remove("has-banner");
+                return;
+            }
+            image.onload = () => topbar.classList.add("has-banner");
+            image.onerror = () => topbar.classList.remove("has-banner");
+            image.src = bannerUrl;
+        });
+    },
     setActivities(items) {
         activities.splice(0, activities.length, ...(Array.isArray(items) ? items : []));
         displayFeed();
@@ -396,6 +446,7 @@ window.CatchGameUI = {
                 profileImageUrl: item.profileImageUrl || "",
                 rarity: Number(item.combinedOddsDenominator || item.baseOddsDenominator || 0),
                 baseRarityTier: item.baseRarityTier || "Unclassified",
+                mutations,
                 mutation: mutations.join(" + ") || null,
                 icon: "✦",
                 style: mutations.includes("Golden") ? "golden" : ""
