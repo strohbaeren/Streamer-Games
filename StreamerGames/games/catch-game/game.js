@@ -142,32 +142,27 @@ function displayFeed() {
 
         item.className = "activity-item";
 
-        const icon = activity.mutation ? "✧" : "◎";
-        const iconClass = activity.mutation ? "mutation" : "";
-
-        const rarityText =
-            `1 / ${activity.rarity.toLocaleString()}`;
+        const rarityText = `1 / ${activity.rarity.toLocaleString()}`;
+        const mutationClass = activity.mutation
+            ? `mutation-${activity.mutation.toLowerCase().replace(/[^a-z0-9_-]/g, "")}`
+            : "";
 
         item.innerHTML = `
-            <div class="activity-icon ${iconClass}">
-                ${icon}
-            </div>
-
             <div class="activity-copy">
-                <strong>${activity.catcher}</strong>
-                caught
-                <strong>${activity.target}</strong>
-
-                <p>
+                <div class="activity-main">
+                    <strong>${activity.catcher}</strong>
+                    <span>caught</span>
+                    <strong>${activity.target}</strong>
+                </div>
+                <p class="activity-meta">
                     ${
                         activity.mutation
-                            ? `<span class="mutation-label">${activity.mutation} Mutation</span> · `
+                            ? `<span class="mutation-label ${mutationClass}">${activity.mutation} Mutation</span><span class="activity-separator">·</span>`
                             : ""
                     }
-                    ${rarityText}
+                    <span>${rarityText}</span>
                 </p>
             </div>
-
             <span class="activity-time">${activity.time}</span>
         `;
 
