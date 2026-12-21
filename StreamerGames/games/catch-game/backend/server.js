@@ -23,6 +23,7 @@ function createExtensionServer(options = {}) {
   });
   const cooldowns = new Map();
   const helixFetch = options.fetchImpl || fetch;
+  const random = options.random || Math.random;
 
   function send(response, status, body) {
     response.writeHead(status, {
@@ -226,7 +227,8 @@ function createExtensionServer(options = {}) {
           catcherProfile: catcher,
           targetProfile: target,
           progression: engine.config,
-          mutationLuckPercent: mutationLuck(catcher)
+          mutationLuckPercent: mutationLuck(catcher),
+          random
         });
         if (result.success) await store.savePlayer(identity.channelId, result.catcherProfile);
         const savedEvent = await store.appendEvent(identity.channelId, result.event, EVENT_LIMIT);
