@@ -208,6 +208,18 @@ if (window.Twitch && window.Twitch.ext) {
         const linkedId = String(window.Twitch?.ext?.viewer?.id || '').trim();
         viewerId = /^\d+$/.test(linkedId) ? linkedId : '';
         if (!selectedProfileId && viewerId) selectedProfileId = viewerId;
+        if (viewerId) {
+            const viewerProfile = state.players.find((player) => String(player.twitchUserId || '') === viewerId);
+            if (viewerProfile) {
+                selectedProfileId = viewerId;
+                window.CatchGameUI?.renderProfile(viewerProfile);
+                window.CatchGameUI?.setViewer(viewerProfile);
+                if (!selectedCollectionProfileId) {
+                    selectedCollectionProfileId = viewerId;
+                    window.CatchGameUI?.setCollection(viewerProfile);
+                }
+            }
+        }
         console.info('Catch Game Twitch authorization:', {
             hasLinkedViewerId: !!viewerId
         });
