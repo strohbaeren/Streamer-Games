@@ -1,4 +1,4 @@
-name: Catch Game tests
+name: Catch Game display-only security tests
 
 on:
   push:
@@ -13,8 +13,8 @@ permissions:
   contents: read
 
 jobs:
-  catch-game-tests:
-    name: Catch Game engine tests
+  display-only-tests:
+    name: Verify viewer security boundary
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -23,5 +23,5 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run Catch Game tests
+      - name: Run display-only tests
         run: npm test
