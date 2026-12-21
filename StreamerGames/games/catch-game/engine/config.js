@@ -17,7 +17,7 @@
       Tier3Subscriber: 3.25,
       Moderator: 3,
       // Deliberately unset until the exact finalized value is recovered.
-      HeadModerator: null,
+      HeadModerator: 7,
       Broadcaster: 9
     }),
     badgeMultipliers: Object.freeze({ Founder: 2.5 }),
