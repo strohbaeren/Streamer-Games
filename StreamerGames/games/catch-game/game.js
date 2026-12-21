@@ -6,87 +6,11 @@
 
 // SAMPLE ACTIVITY
 
-const activities = [
-    {
-        catcher: "PlayerOne",
-        target: "PlayerTwo",
-        tier: "Absolute",
-        rarity: 250,
-        mutation: null,
-        type: "catch",
-        time: "Just now"
-    },
-    {
-        catcher: "StarGazer",
-        target: "Moonlight",
-        tier: "Mythic",
-        rarity: 10000,
-        mutation: "Golden",
-        type: "special",
-        time: "1 min ago"
-    },
-    {
-        catcher: "NightOwl",
-        target: "PixelFox",
-        tier: "Transcendent",
-        rarity: 500,
-        mutation: null,
-        type: "catch",
-        time: "2 min ago"
-    },
-    {
-        catcher: "Crimson",
-        target: "DarkMatter",
-        tier: "Legendary",
-        rarity: 25000,
-        mutation: "Void",
-        type: "special",
-        time: "3 min ago"
-    },
-    {
-        catcher: "Moonlight",
-        target: "StarGazer",
-        tier: "Mythic",
-        rarity: 1000,
-        mutation: null,
-        type: "catch",
-        time: "4 min ago"
-    },
-    {
-        catcher: "PlayerOne",
-        target: "NightOwl",
-        tier: "Absolute",
-        rarity: 100000,
-        mutation: "Celestial",
-        type: "special",
-        time: "5 min ago"
-    },
-    {
-        catcher: "Moonlight", target: "PlayerOne", rarity: 0,
-        mutation: null, type: "failed", time: "6 min ago"
-    }
-];
+const activities = [];
 
 // SAMPLE COLLECTION
 
-const collectibles = [
-    { name: "StarGazer", rarity: 10000, mutation: "Golden", icon: "✦", style: "golden" },
-    { name: "Moonlight", rarity: 250, mutation: null, icon: "☾", style: "" },
-    { name: "NightOwl", rarity: 5000, mutation: "Void", icon: "◈", style: "void" },
-    { name: "PixelFox", rarity: 100, mutation: null, icon: "◆", style: "" },
-    { name: "Crimson", rarity: 1000, mutation: "Frozen", icon: "❄", style: "" },
-    { name: "DarkMatter", rarity: 25000, mutation: "Celestial", icon: "✧", style: "void" },
-    { name: "PlayerTwo", rarity: 250, mutation: null, icon: "●", style: "" },
-    { name: "MoonBeam", rarity: 10000, mutation: "Rainbow", icon: "✺", style: "golden" },
-    { name: "StarDust", rarity: 1000, mutation: null, icon: "✦", style: "" },
-    { name: "Ember", rarity: 50, mutation: null, icon: "🔥", style: "" },
-    { name: "FrostByte", rarity: 2500, mutation: "Frozen", icon: "❄", style: "" },
-    { name: "Echo", rarity: 750, mutation: null, icon: "◉", style: "" },
-    { name: "SilverWing", rarity: 5000, mutation: "Golden", icon: "✦", style: "golden" },
-    { name: "Nova", rarity: 125, mutation: null, icon: "✧", style: "" },
-    { name: "Raven", rarity: 2000, mutation: "Void", icon: "◈", style: "void" },
-    { name: "SolarFlare", rarity: 10000, mutation: "Rainbow", icon: "✺", style: "golden" }
-];
+const collectibles = [];
 
 // =========================================
 // TAB NAVIGATION
@@ -222,24 +146,16 @@ const catchInput = document.getElementById("catch-input");
 
 catchForm.addEventListener("submit", (event) => {
     event.preventDefault();
-
     const command = catchInput.value.trim();
-
-    if (!command) {
-        return;
-    }
-
+    if (!command) return;
     if (!command.toLowerCase().startsWith("!catch ")) {
-        catchInput.setCustomValidity("Enter a !catch command.");
+        catchInput.setCustomValidity("Enter !catch followed by a Twitch username.");
         catchInput.reportValidity();
         catchInput.setCustomValidity("");
         return;
     }
-
     document.getElementById("command-note").textContent =
-        "Preview only — real catching is not connected yet.";
-
-    catchInput.value = "";
+        "Now paste that command into Twitch chat. Streamer.bot processes the real catch.";
 });
 
 // =========================================
@@ -371,7 +287,9 @@ document.getElementById("profile-search").addEventListener(
     "keydown",
     (event) => {
         if (event.key === "Enter" && event.target.value.trim()) {
-            alert("Player profile browsing will be connected later.");
+            window.dispatchEvent(new CustomEvent("catchgame:profile-search", {
+                detail: event.target.value.trim()
+            }));
         }
     }
 );
@@ -382,38 +300,43 @@ document.getElementById("profile-search").addEventListener(
 
 document.getElementById("roll-trait").addEventListener("click", () => {
     document.getElementById("roll-message").textContent =
-        "Trait rolling will be connected to your actual game system later.";
+        "Type !trait in Twitch chat. Streamer.bot handles your daily trait roll.";
 });
 
 // =========================================
-// CONFIGURED TRAIT AND MUTATION RATES
+// PUBLIC CONFIG DISPLAY (VALUES COME FROM STREAMER.BOT)
 // =========================================
 
-const gameConfig = window.CatchGameConfig;
-const traitRatesContainer = document.getElementById("trait-rates");
+function renderPublicConfig(config) {
+    const traitRatesContainer = document.getElementById("trait-rates");
+    const mutationRatesContainer = document.getElementById("mutation-rates");
+    if (!traitRatesContainer || !mutationRatesContainer) return;
 
-(gameConfig?.traitRollTiers || []).forEach((tier) => {
-    const row = document.createElement("div");
-    row.className = "rate-row";
-    row.innerHTML = `
-        <span class="tier-dot ${tier.name.toLowerCase()}"></span>
-        <strong>${tier.name}</strong>
-        <span>${tier.chance}%</span>
-    `;
-    traitRatesContainer?.appendChild(row);
-});
+    traitRatesContainer.innerHTML = "";
+    mutationRatesContainer.innerHTML = "";
 
-const mutationRatesContainer = document.getElementById("mutation-rates");
-Object.entries(gameConfig?.mutationBaseChancePercent || {}).forEach(([name, chance]) => {
-    const row = document.createElement("div");
-    row.className = "rate-row";
-    row.innerHTML = `
-        <span class="tier-dot mythic"></span>
-        <strong>${name}</strong>
-        <span>${chance}%</span>
-    `;
-    mutationRatesContainer?.appendChild(row);
-});
+    (config?.traitRollTiers || []).forEach((tier) => {
+        const row = document.createElement("div");
+        row.className = "rate-row";
+        row.innerHTML = `
+            <span class="tier-dot ${String(tier.name || "").toLowerCase()}"></span>
+            <strong>${tier.name || "Unknown"}</strong>
+            <span>${Number(tier.chance || 0)}%</span>
+        `;
+        traitRatesContainer.appendChild(row);
+    });
+
+    Object.entries(config?.mutationBaseChancePercent || {}).forEach(([name, chance]) => {
+        const row = document.createElement("div");
+        row.className = "rate-row";
+        row.innerHTML = `
+            <span class="tier-dot mythic"></span>
+            <strong>${name}</strong>
+            <span>${Number(chance || 0)}%</span>
+        `;
+        mutationRatesContainer.appendChild(row);
+    });
+}
 
 // =========================================
 // STARTUP
@@ -421,6 +344,128 @@ Object.entries(gameConfig?.mutationBaseChancePercent || {}).forEach(([name, chan
 
 displayFeed();
 displayCollection();
+
+/* Read-only display API used by the Twitch PubSub client. */
+window.CatchGameUI = {
+    setActivities(items) {
+        activities.splice(0, activities.length, ...(Array.isArray(items) ? items : []));
+        displayFeed();
+    },
+    addActivity(item) {
+        if (!item) return;
+        activities.push(item);
+        while (activities.length > 50) activities.shift();
+        displayFeed();
+    },
+    setCollection(profile) {
+        const collection = Array.isArray(profile?.collection) ? profile.collection : [];
+        collectibles.splice(0, collectibles.length, ...collection.map((item) => {
+            const mutations = Array.isArray(item.mutations) ? item.mutations : [];
+            return {
+                name: item.displayName || item.username || "Unknown",
+                rarity: Number(item.combinedOddsDenominator || item.baseOddsDenominator || 0),
+                mutation: mutations.join(" + ") || null,
+                icon: "✦",
+                style: mutations.includes("Golden") ? "golden" : ""
+            };
+        }));
+        displayCollection();
+        const summary = document.querySelector("#collections .collection-summary");
+        if (summary) {
+            summary.innerHTML = `
+                <div><span>COLLECTED</span><strong>${Number(profile?.collectionCount || collection.length)}</strong></div>
+                <div><span>UNIQUE PLAYERS</span><strong>${Number(profile?.uniquePlayersCount || 0)}</strong></div>
+                <div><span>RAREST CATCH</span><strong>${Number(profile?.rarestCatchDenominator || 0) > 0 ? "1 / " + Number(profile.rarestCatchDenominator).toLocaleString() : "—"}</strong></div>
+            `;
+        }
+    },
+    renderProfile(profile) {
+        if (!profile) return;
+        const name = profile.displayName || profile.username || "Unknown player";
+        const identity = document.querySelector(".profile-identity h2");
+        if (identity) identity.textContent = name;
+        const avatar = document.querySelector(".large-avatar");
+        if (avatar) avatar.textContent = name.slice(0, 1).toUpperCase();
+
+        const stats = document.querySelector(".profile-stats");
+        if (stats) {
+            const rank = Number(profile.leaderboardRank || 0);
+            stats.innerHTML = `
+                <div class="stat"><span>CATCHER LEVEL</span><strong>${Number(profile.catcherLevel || 1)}</strong></div>
+                <div class="stat"><span>SUCCESSFUL CATCHES</span><strong>${Number(profile.successfulCatches || 0).toLocaleString()}</strong></div>
+                <div class="stat"><span>COLLECTED</span><strong>${Number(profile.collectionCount || 0).toLocaleString()}</strong></div>
+                <div class="stat"><span>MUTATION LUCK</span><strong>${Number(profile.mutationLuckMultiplier || 1).toFixed(2)}×</strong></div>
+                <div class="stat leaderboard-rank-stat"><span>LEADERBOARD RANK</span><strong>${rank > 0 ? "#" + rank : "—"}</strong></div>
+            `;
+        }
+        const rankLabel = document.querySelector(".rank-label");
+        if (rankLabel) rankLabel.textContent = String(profile.rankName || "Follower").toUpperCase();
+
+        const level = Number(profile.catcherLevel || 1);
+        const progressHeading = document.querySelector("#profiles .content-heading span");
+        if (progressHeading) progressHeading.textContent = "LEVEL " + level;
+        const progressInfo = document.querySelector(".progress-info");
+        if (progressInfo) progressInfo.innerHTML = `<strong>Next level</strong><span>${Number(profile.catchesIntoLevel || 0)} / ${Number(profile.catchesForLevel || 5)} catches</span>`;
+        const progressFill = document.querySelector(".progress-fill");
+        if (progressFill) progressFill.style.width = Number(profile.progressPercent || 0) + "%";
+        const progressText = document.querySelector(".progress-card small");
+        if (progressText) progressText.textContent = Number(profile.catchesUntilNextLevel || 0) +
+            " more successful catches to reach level " + Number(profile.nextLevel || level + 1) + ".";
+
+        const trait = profile.activeTrait || "None";
+        const traitSummary = document.querySelector(".trait-summary");
+        if (traitSummary) {
+            const strong = traitSummary.querySelector("strong");
+            if (strong) strong.textContent = trait;
+            const span = traitSummary.querySelector("span:not(.tier-tag)");
+            if (span) span.textContent = trait === "Critical" ? "Mythic trait · Just_ mutation bonus" : (trait === "None" ? "No active trait" : "Active trait");
+            const tag = traitSummary.querySelector(".tier-tag");
+            if (tag) {
+                const tier = String(profile.traitTier || "None").toLowerCase();
+                tag.textContent = String(profile.traitTier || "NONE").toUpperCase();
+                tag.className = "tier-tag " + tier;
+            }
+        }
+        const activeCard = document.querySelector(".active-trait-card");
+        if (activeCard) {
+            const heading = activeCard.querySelector("h2");
+            if (heading) heading.textContent = trait;
+            const description = activeCard.querySelector(".trait-description");
+            if (description) description.textContent = trait === "Critical"
+                ? "Your Just_ mutation chance is increased to 5%."
+                : (trait === "None" ? "You do not currently have an active trait." : "Trait effects are applied by Streamer.bot.");
+            const tag = activeCard.querySelector(".tier-tag");
+            if (tag) {
+                const tier = String(profile.traitTier || "None").toLowerCase();
+                tag.textContent = String(profile.traitTier || "NONE").toUpperCase();
+                tag.className = "tier-tag " + tier;
+            }
+        }
+        const rollMessage = document.getElementById("roll-message");
+        if (rollMessage) rollMessage.textContent = profile.traitLastRolledUtc
+            ? "Last rolled: " + new Date(profile.traitLastRolledUtc).toLocaleString()
+            : "Type !trait in Twitch chat to roll your daily trait.";
+    },
+    renderLeaderboard(leaders) {
+        const list = document.querySelector("#leaderboard .leaderboard-list");
+        if (!list) return;
+        const rows = Array.isArray(leaders) ? leaders : [];
+        list.innerHTML = '<div class="leaderboard-header"><span>PLAYER</span><span>COLLECTION POINTS</span><span>UNIQUE PEOPLE</span></div>' +
+            rows.map((player) => '<div class="leader-row"><span class="leader-name"><b>' +
+                String(player.rank).padStart(2, "0") + '</b> ' + String(player.displayName || "Unknown") +
+                '</span><strong class="leader-points">' + Number(player.rarityPoints || 0).toLocaleString() +
+                '</strong><span class="leader-unique">' + Number(player.uniqueCollectibles || 0) + '</span></div>').join("");
+    },
+    renderPublicConfig,
+    showMessage(message, error = false) {
+        const note = document.getElementById("command-note");
+        if (!note) return;
+        note.textContent = message;
+        note.classList.toggle("error", !!error);
+    }
+};
+
+
 
 console.log("Catch Game visual prototype loaded!");
 
