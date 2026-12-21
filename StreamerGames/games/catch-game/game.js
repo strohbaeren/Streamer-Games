@@ -103,6 +103,16 @@ const activityList = document.getElementById("activity-list");
 const mutationFilter = document.getElementById("mutation-filter");
 const rarityFilter = document.getElementById("rarity-filter");
 
+function getActivityMutations(activity) {
+    // New activity records use an array so every mutation can be shown.
+    // Older records with a single "mutation" field remain supported.
+    if (Array.isArray(activity.mutations)) {
+        return activity.mutations;
+    }
+
+    return activity.mutation ? [activity.mutation] : [];
+}
+
 function displayFeed() {
     const mutationsOnly = mutationFilter.checked;
 
