@@ -78,7 +78,14 @@ const collectibles = [
     { name: "DarkMatter", rarity: 25000, mutation: "Celestial", icon: "✧", style: "void" },
     { name: "PlayerTwo", rarity: 250, mutation: null, icon: "●", style: "" },
     { name: "MoonBeam", rarity: 10000, mutation: "Rainbow", icon: "✺", style: "golden" },
-    { name: "StarDust", rarity: 1000, mutation: null, icon: "✦", style: "" }
+    { name: "StarDust", rarity: 1000, mutation: null, icon: "✦", style: "" },
+    { name: "Ember", rarity: 50, mutation: null, icon: "🔥", style: "" },
+    { name: "FrostByte", rarity: 2500, mutation: "Frozen", icon: "❄", style: "" },
+    { name: "Echo", rarity: 750, mutation: null, icon: "◉", style: "" },
+    { name: "SilverWing", rarity: 5000, mutation: "Golden", icon: "✦", style: "golden" },
+    { name: "Nova", rarity: 125, mutation: null, icon: "✧", style: "" },
+    { name: "Raven", rarity: 2000, mutation: "Void", icon: "◈", style: "void" },
+    { name: "SolarFlare", rarity: 10000, mutation: "Rainbow", icon: "✺", style: "golden" }
 ];
 
 // =========================================
