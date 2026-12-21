@@ -11,6 +11,7 @@ test("viewer page does not load browser-side game engines or a write API", () =>
     assert.doesNotMatch(html, /engine\/(config|core|difficulty|profiles|transactions|runtime|twitch-auth)\.js/);
     assert.doesNotMatch(html, /CATCH_GAME_API_URL|fetch\(/i);
     assert.doesNotMatch(html, /PlayerOne|NightOwl|StarGazer|DarkMatter/);
+    assert.match(html, /Twitch Viewer/);
 });
 
 test("viewer runtime only listens for broadcaster PubSub messages", () => {
@@ -19,6 +20,7 @@ test("viewer runtime only listens for broadcaster PubSub messages", () => {
     assert.doesNotMatch(runtime, /Twitch\.ext\.send\(/);
     assert.doesNotMatch(runtime, /fetch\(|XMLHttpRequest|new WebSocket/i);
     assert.doesNotMatch(runtime, /calculateDifficulty|rollMutation|executeCatch|catchChance/i);
+    assert.match(runtime, /DecompressionStream/);
     assert.equal(existsSync(new URL("../engine/core.js", base)), false);
     assert.equal(existsSync(new URL("../backend/server.js", base)), false);
 });
