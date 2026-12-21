@@ -112,7 +112,7 @@ function displayFeed() {
     );
 
     const visibleActivities = activities.filter((activity) => {
-        if (mutationsOnly && !activity.mutation) {
+        if (mutationsOnly && getActivityMutations(activity).length === 0) {
             return false;
         }
 
@@ -143,25 +143,21 @@ function displayFeed() {
         item.className = "activity-item";
 
         const rarityText = `1 / ${activity.rarity.toLocaleString()}`;
-        const mutationClass = activity.mutation
-            ? `mutation-${activity.mutation.toLowerCase().replace(/[^a-z0-9_-]/g, "")}`
-            : "";
+        const mutations = getActivityMutations(activity);
+        const mutationText = mutations.map((mutation) => {
+            const mutationClass = `mutation-${mutation.toLowerCase().replace(/[^a-z0-9_-]/g, "")}`;
+            return `<span class="mutation-label ${mutationClass}">${mutation}</span>`;
+        }).join('<span class="activity-separator"> + </span>');
 
         item.innerHTML = `
             <div class="activity-copy">
                 <div class="activity-main">
                     <strong>${activity.catcher}</strong>
-                    <span>caught</span>
+                    <span>has caught</span>
+                    ${mutations.length ? `${mutationText}<span> </span>` : ""}
                     <strong>${activity.target}</strong>
                 </div>
-                <p class="activity-meta">
-                    ${
-                        activity.mutation
-                            ? `<span class="mutation-label ${mutationClass}">${activity.mutation} Mutation</span><span class="activity-separator">·</span>`
-                            : ""
-                    }
-                    <span>${rarityText}</span>
-                </p>
+                <p class="activity-meta"><span>${rarityText}</span></p>
             </div>
             <span class="activity-time">${activity.time}</span>
         `;
