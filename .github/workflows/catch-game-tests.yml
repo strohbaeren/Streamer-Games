@@ -73,6 +73,9 @@ jobs:
           grep -q 'runtime.js' index.html
           grep -q 'runtime.js' video_component.html
           grep -q 'config.js' config.html
+          node --check game.js
+          node --check runtime.js
+          node --check config.js
       - name: Create Twitch extension ZIP
         working-directory: StreamerGames/games/catch-game
         run: zip -9 -j "$GITHUB_WORKSPACE/CatchGame-Twitch-Extension-Assets.zip" index.html video_component.html config.html config.js config.css game.js runtime.js styles.css
