@@ -204,6 +204,16 @@ window.addEventListener("catchgame:profile-search", (event) => selectProfile(eve
 window.addEventListener("catchgame:collection-search", (event) => selectCollectionProfile(event.detail));
 
 if (window.Twitch && window.Twitch.ext) {
+    const syncBroadcasterBranding = () => {
+        const segment = window.Twitch?.ext?.configuration?.broadcaster;
+        let config = {};
+        try { config = segment?.content ? JSON.parse(segment.content) : {}; }
+        catch (error) { console.warn("Catch Game branding configuration could not be parsed:", error); }
+        window.CatchGameUI?.applyBranding(config);
+    };
+    window.Twitch.ext.configuration?.onChanged(syncBroadcasterBranding);
+    syncBroadcasterBranding();
+
     window.Twitch.ext.onAuthorized((auth) => {
         // auth.userId is an opaque Extension ID. viewer.id is the numeric Twitch ID
         // only when the viewer has shared their identity with this Extension.
