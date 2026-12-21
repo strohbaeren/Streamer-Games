@@ -424,12 +424,12 @@ button {
     -webkit-text-fill-color: transparent;
 }
 .activity-main .rarity-tier {
-    color: var(--gold);
+    color: var(--text);
     font-size: inherit;
-    font-weight: 700;
+    font-weight: 800;
     background: none;
     background-image: none;
-    -webkit-text-fill-color: var(--gold);
+    -webkit-text-fill-color: var(--text);
 }
 
 .activity-main .mutation-golden {
