@@ -65,7 +65,7 @@ function applySnapshot(snapshot) {
     }
 }
 
-function receiveSnapshotChunk(message) {
+async function receiveSnapshotChunk(message) {
     if (!message.snapshotId || !Number.isInteger(message.index) ||
         !Number.isInteger(message.total) || message.total < 1 ||
         message.index < 0 || message.index >= message.total ||
@@ -73,10 +73,10 @@ function receiveSnapshotChunk(message) {
 
     let bucket = pendingSnapshots.get(message.snapshotId);
     if (!bucket) {
-        bucket = { total: message.total, chunks: new Array(message.total), received: 0 };
+        bucket = { total: message.total, encoding: message.encoding || "base64", chunks: new Array(message.total), received: 0 };
         pendingSnapshots.set(message.snapshotId, bucket);
     }
-    if (bucket.total !== message.total) {
+    if (bucket.total !== message.total || bucket.encoding !== (message.encoding || "base64")) {
         pendingSnapshots.delete(message.snapshotId);
         return;
     }
@@ -90,8 +90,15 @@ function receiveSnapshotChunk(message) {
     const base64 = bucket.chunks.join("");
     try {
         const binary = atob(base64);
-        const bytes = new Uint8Array(binary.length);
+        let bytes = new Uint8Array(binary.length);
         for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        if (bucket.encoding === "gzip+base64") {
+            if (typeof DecompressionStream === "undefined") {
+                throw new Error("This browser does not support compressed game snapshots.");
+            }
+            const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+            bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+        }
         const snapshot = JSON.parse(new TextDecoder().decode(bytes));
         applySnapshot(snapshot);
     } catch (error) {
