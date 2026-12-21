@@ -80,8 +80,10 @@ function applySnapshot(snapshot) {
     if (profile) {
         selectedProfileId = String(profile.twitchUserId || "");
         window.CatchGameUI?.renderProfile(profile);
+        window.CatchGameUI?.setViewer(profile);
     } else {
         window.CatchGameUI?.clearProfile();
+        window.CatchGameUI?.setViewer(null);
         window.CatchGameUI?.showMessage(viewerId
             ? "No profile is linked to your Twitch account yet. Search for a player or use !catch in chat."
             : "Search for a player to view their public profile.");
@@ -204,7 +206,7 @@ if (window.Twitch && window.Twitch.ext) {
         // auth.userId is an opaque Extension ID. viewer.id is the numeric Twitch ID
         // only when the viewer has shared their identity with this Extension.
         const linkedId = String(window.Twitch?.ext?.viewer?.id || '').trim();
-        viewerId = /^\\d+$/.test(linkedId) ? linkedId : '';
+        viewerId = /^\d+$/.test(linkedId) ? linkedId : '';
         if (!selectedProfileId && viewerId) selectedProfileId = viewerId;
         console.info('Catch Game Twitch authorization:', {
             hasLinkedViewerId: !!viewerId
