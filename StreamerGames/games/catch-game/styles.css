@@ -1845,7 +1845,7 @@ button {
 .topbar-banner { position:absolute; inset:0; z-index:-2; display:none; width:100%; height:100%; object-fit:cover; object-position:center; }
 .topbar.has-banner .topbar-banner { display:block; }
 .topbar.has-banner::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(15,16,24,.94),rgba(15,16,24,.72) 55%,rgba(15,16,24,.5)); }
-.topbar > * { position:relative; z-index:1; }
+.topbar > :not(.topbar-banner) { position:relative; z-index:1; }
 .brand-icon-image { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
 
 /* COLLECTION MUTATION EFFECTS: each mutation receives its own independent ring. */
@@ -1853,7 +1853,7 @@ button {
 .collectible-avatar-wrap .collectible-art { position:relative; z-index:1; width:54px; height:54px; flex:0 0 54px; }
 .collectible-avatar-wrap .collection-user-avatar { width:54px; height:54px; }
 .mutation-effects { position:absolute; inset:0; z-index:2; pointer-events:none; }
-.mutation-effect { position:absolute; inset:calc(var(--effect-index,0) * -3px); box-sizing:border-box; border:2px solid transparent; border-radius:50%; }
+.mutation-effect { position:absolute; inset:calc(var(--effect-index,0) * -3px); box-sizing:border-box; border:2px solid transparent; border-radius:50%; background-image:none; }
 .mutation-effect.mutation-golden { border-color:#f5d77e; box-shadow:0 0 7px rgba(245,215,126,.75); }
 .mutation-effect.mutation-frozen { border-color:#b9efff; box-shadow:0 0 8px rgba(120,204,233,.8); }
 .mutation-effect.mutation-void { border-color:#a987ed; box-shadow:0 0 8px rgba(130,85,214,.8); }
