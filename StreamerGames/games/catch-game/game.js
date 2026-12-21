@@ -526,12 +526,3 @@ window.CatchGameUI = {
 
 console.log("Catch Game visual prototype loaded!");
 
-// =========================================
-// EXIT TO GAME LIBRARY
-// =========================================
-
-document.getElementById("exit-game-button")?.addEventListener("click", () => {
-    if (window.parent !== window) {
-        window.parent.returnToLibrary();
-    }
-});
