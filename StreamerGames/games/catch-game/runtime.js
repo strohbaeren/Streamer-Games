@@ -11,6 +11,7 @@ const state = {
 };
 
 const pendingSnapshots = new Map();
+const liveEvents = [];
 let viewerId = "";
 let selectedProfileId = "";
 
@@ -30,6 +31,8 @@ function toActivity(event) {
         rarity: Number(event.rarity || 0),
         mutations: Array.isArray(event.mutations) ? event.mutations : [],
         type: event.type || "catch",
+        eventId: [event.type || "catch", event.catcherId || event.catcher || "", event.targetId || event.target || "", event.occurredAtUtc || ""].join("|"),
+        occurredAtUtc: event.occurredAtUtc || "",
         time: occurred && !Number.isNaN(occurred.getTime())
             ? occurred.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
             : "Recently"
@@ -44,7 +47,15 @@ function applySnapshot(snapshot) {
     state.events = Array.isArray(snapshot.events) ? snapshot.events : [];
     state.publicConfig = snapshot.publicConfig || null;
 
-    window.CatchGameUI?.setActivities(state.events.map(toActivity));
+    // Keep live events that are not stored in the snapshot (notably failed catches).
+    // Merge by event identity so successful events present in both sources appear once.
+    const mergedEvents = new Map();
+    [...state.events.map(toActivity), ...liveEvents].forEach((activity) => {
+        const key = activity.eventId || [activity.type, activity.catcher, activity.target, activity.time].join("|");
+        mergedEvents.set(key, activity);
+    });
+    const visibleEvents = [...mergedEvents.values()].slice(-50);
+    window.CatchGameUI?.setActivities(visibleEvents);
     window.CatchGameUI?.renderPublicConfig(state.publicConfig);
     window.CatchGameUI?.renderLeaderboard(state.leaderboard);
 
@@ -129,6 +140,10 @@ function onBroadcast(target, contentType, rawMessage) {
 
     if (message.kind === "catchgame.event" && message.data) {
         const activity = toActivity(message.data);
+        if (activity.eventId && !liveEvents.some((item) => item.eventId === activity.eventId)) {
+            liveEvents.push(activity);
+            while (liveEvents.length > 50) liveEvents.shift();
+        }
         window.CatchGameUI?.addActivity(activity);
     }
 }
