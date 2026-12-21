@@ -395,6 +395,8 @@ window.CatchGameUI = {
                 <div class="stat"><span>SUCCESSFUL CATCHES</span><strong>${Number(profile.successfulCatches || 0).toLocaleString()}</strong></div>
                 <div class="stat"><span>COLLECTED</span><strong>${Number(profile.collectionCount || 0).toLocaleString()}</strong></div>
                 <div class="stat"><span>MUTATION LUCK</span><strong>${Number(profile.mutationLuckMultiplier || 1).toFixed(2)}×</strong></div>
+                <div class="stat"><span>CATCH DIFFICULTY</span><strong>${profile.catchDifficultyMultiplier == null ? "—" : Number(profile.catchDifficultyMultiplier).toFixed(2) + "×"}</strong></div>
+                <div class="stat"><span>CATCH CHANCE</span><strong>${profile.catchChancePercent == null || Number(profile.catchChancePercent) < 0 ? "—" : Number(profile.catchChancePercent).toFixed(2) + "%"}</strong></div>
                 <div class="stat leaderboard-rank-stat"><span>LEADERBOARD RANK</span><strong>${rank > 0 ? "#" + rank : "—"}</strong></div>
             `;
         }
