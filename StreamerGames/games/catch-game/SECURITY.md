@@ -13,6 +13,7 @@ Viewers can alter their own browser's HTML, JavaScript, local state, or displaye
 Catch and trait commands are entered in Twitch chat:
 - `!catch <username>`
 - `!trait`
+- `!cgsilent` — broadcaster/authorized Head Mods toggle deletion of only incoming `!catch` command messages; catch announcements and ordinary chat remain.
 
 Streamer.bot processes the actual commands and owns the results.
 
@@ -43,4 +44,4 @@ The live page must remain open and connected while the extension is in use. If i
 
 The display-only viewer and broadcaster relay pages are now in the extension branch. The Streamer.bot repository contains the C# source for the snapshot publisher and catch-event publisher.
 
-The final importable Streamer.bot package and end-to-end Twitch test are still in progress. Do not replace the existing live Catch Game 1.1.8 setup until the replacement package has been tested.
+The importable Streamer.bot package is being built and statically validated. End-to-end Twitch and Streamer.bot testing is still required. Do not replace the existing live Catch Game 1.1.8 setup until the replacement package has been tested.
