@@ -117,7 +117,6 @@
       Elusive: 2,
       Unstable: 1.75,
       Legendary: 1.75,
-      Unobtainable: 3,
       Critical: 3
     }),
     mutationBaseChancePercent: Object.freeze({
