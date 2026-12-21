@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#151619">
+
+    <title>Streamer Games</title>
+
+    <link rel="stylesheet" href="styles/styles.css">
+</head>
+<body>
+
+    <div id="app">
+
+        <!-- GAME LIBRARY -->
+        <section class="game-library" id="game-library">
+
+            <header class="header">
+                <div class="brand">
+                    <span class="brand-name">Streamer Games</span>
+                </div>
+
+                <button
+                    class="settings-button"
+                    id="settings-button"
+                    aria-label="Platform settings"
+                    title="Settings"
+                >
+                    ⚙
+                </button>
+            </header>
+
+            <main class="main-content">
+                <div class="section-heading">
+                    <h1>Games</h1>
+                    <p>Choose a game to get started.</p>
+                </div>
+
+                <div class="game-grid" id="game-grid"></div>
+            </main>
+
+        </section>
+
+        <!-- INDIVIDUAL GAME -->
+        <section class="game-view" id="game-view" hidden>
+
+            <iframe
+                id="game-frame"
+                title="Game"
+                src="about:blank"
+                loading="eager"
+            ></iframe>
+
+        </section>
+
+    </div>
+
+    <!-- TWITCH EXTENSION HELPER -->
+    <script src="https://extension-files.twitch.tv/helper/v1/twitch-ext.min.js"></script>
+
+    <script src="scripts/game-library.js"></script>
+    <script src="scripts/navigation.js"></script>
+    <script src="scripts/app.js"></script>
+
+</body>
+</html>

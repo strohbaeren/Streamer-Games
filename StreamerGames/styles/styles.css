@@ -1,0 +1,258 @@
+
+/* =========================================
+   STREAMER GAMES
+   Main application styling
+========================================= */
+
+:root {
+    --background: #151619;
+    --surface: #1d1f24;
+    --surface-hover: #262930;
+    --border: #30333a;
+
+    --text-primary: #f2f2f3;
+    --text-secondary: #999da6;
+
+    --accent: #8b7cf6;
+    --page-padding: 22px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    min-width: 280px;
+    font-family: Arial, sans-serif;
+    background: var(--background);
+    color: var(--text-primary);
+}
+
+button {
+    font: inherit;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* =========================================
+   APPLICATION
+========================================= */
+
+#app {
+    width: 100%;
+    height: 100%;
+    min-height: 100vh;
+}
+
+/* =========================================
+   GAME LIBRARY
+========================================= */
+
+.game-library {
+    width: 100%;
+    min-height: 100vh;
+}
+
+/* Library header */
+
+.header {
+    min-height: 64px;
+    padding: 0 var(--page-padding);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+}
+
+.brand-name {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+}
+
+.settings-button {
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--border);
+    border-radius: 7px;
+
+    background: transparent;
+    color: var(--text-secondary);
+
+    font-size: 19px;
+    cursor: pointer;
+
+    transition: background 150ms ease, color 150ms ease;
+}
+
+.settings-button:hover {
+    background: var(--surface-hover);
+    color: var(--text-primary);
+}
+
+/* Library content */
+
+.main-content {
+    width: 100%;
+    padding: var(--page-padding);
+}
+
+.section-heading {
+    margin-bottom: 22px;
+}
+
+.section-heading h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 650;
+    letter-spacing: -0.5px;
+}
+
+.section-heading p {
+    margin: 7px 0 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+/* Game cards */
+
+.game-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.game-card {
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    text-align: left;
+
+    background: var(--surface);
+    color: var(--text-primary);
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    cursor: pointer;
+
+    transition:
+        background 150ms ease,
+        border-color 150ms ease,
+        transform 150ms ease;
+}
+
+.game-card:hover {
+    background: var(--surface-hover);
+    border-color: #555966;
+    transform: translateY(-2px);
+}
+
+.game-image {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #292c34;
+}
+
+.game-image span {
+    font-size: 34px;
+}
+
+.game-information {
+    padding: 13px;
+}
+
+.game-information h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.game-information p {
+    margin: 7px 0 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* =========================================
+   INDIVIDUAL GAME VIEW
+   Game takes over the entire application.
+========================================= */
+
+.game-view {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+    min-height: 100vh;
+
+    margin: 0;
+    padding: 0;
+
+    overflow: hidden;
+    background: var(--background);
+}
+
+.game-view iframe {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+    min-height: 100vh;
+
+    margin: 0;
+    padding: 0;
+
+    border: none;
+    border-radius: 0;
+
+    background: var(--background);
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (min-width: 600px) {
+    .game-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 380px) {
+    :root {
+        --page-padding: 14px;
+    }
+
+    .game-grid {
+        grid-template-columns: 1fr;
+    }
+}
