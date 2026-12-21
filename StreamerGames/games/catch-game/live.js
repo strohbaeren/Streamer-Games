@@ -162,7 +162,7 @@ function connect() {
         return;
     }
 
-    const host = document.getElementById("host").value.trim() || "localhost";
+    const host = document.getElementById("host").value.trim() || "127.0.0.1";
     const port = Number(document.getElementById("port").value) || 8080;
     const password = document.getElementById("password").value;
 
