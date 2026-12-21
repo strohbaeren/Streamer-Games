@@ -25,3 +25,29 @@ jobs:
           node-version: 22
       - name: Run display-only tests
         run: npm test
+
+  streamerbot-package:
+    name: Build and validate local Streamer.bot package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Streamer.bot backend source
+        run: git clone --depth 1 --branch feature/server-authoritative-game-engine https://github.com/strohbaeren/CatchGame---StreamerBot-Backend.git backend
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install validator dependency
+        run: python -m pip install pygments
+      - name: Build Streamer.bot package
+        working-directory: backend
+        run: python tools/build_package_1_2_0.py
+      - name: Validate Streamer.bot package
+        working-directory: backend
+        run: python tools/validate_package_1_2_0.py
+      - name: Upload Streamer.bot package
+        uses: actions/upload-artifact@v4
+        with:
+          name: CatchGame-StreamerBot-1.2.0
+          path: backend/StreamerBot/Packages/CatchGame_StreamBot_1.2.0.sb
+          if-no-files-found: error
+          retention-days: 7
