@@ -29,10 +29,11 @@ jobs:
           grep -q 'extension-files.twitch.tv/helper/v1/twitch-ext.min.js' index.html
           grep -q 'runtime.js' index.html
           grep -q 'runtime.js' video_component.html
+          grep -q 'config.js' config.html
           grep -q 'configuration.set("broadcaster"' config.html
       - name: Create Twitch extension ZIP
         working-directory: StreamerGames/games/catch-game
-        run: zip -9 -j "$GITHUB_WORKSPACE/CatchGame-Twitch-Extension-Assets.zip" index.html video_component.html config.html game.js runtime.js styles.css
+        run: zip -9 -j "$GITHUB_WORKSPACE/CatchGame-Twitch-Extension-Assets.zip" index.html video_component.html config.html config.js config.css game.js runtime.js styles.css
       - name: Upload extension ZIP
         uses: actions/upload-artifact@v4
         with:
