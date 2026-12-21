@@ -1493,3 +1493,69 @@ button {
     }
     .screen-heading .coming-tag { justify-self: end; }
 }
+
+
+/* CATCH GAME COLLECTION LEADERBOARD */
+.podium-player .podium-unique {
+    color: var(--muted);
+    font-size: 8px;
+    text-align: center;
+}
+
+.leaderboard-header,
+.leader-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(95px, auto) minmax(82px, auto);
+    align-items: center;
+    gap: 12px;
+}
+
+.leaderboard-header span:nth-child(n+2),
+.leader-points,
+.leader-unique {
+    text-align: right;
+}
+
+.leaderboard-header span {
+    font-size: 8px;
+}
+
+.leader-points {
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.leader-unique {
+    color: var(--text);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+@media (max-width: 450px) {
+    .podium-player .podium-unique {
+        font-size: 7px;
+    }
+
+    .leaderboard-header,
+    .leader-row {
+        grid-template-columns: minmax(0, 1fr) minmax(75px, auto) minmax(65px, auto);
+        gap: 7px;
+    }
+
+    .leaderboard-header span {
+        font-size: 7px;
+        letter-spacing: 0;
+    }
+
+    .leader-name {
+        gap: 6px;
+        font-size: 9px;
+    }
+
+    .leader-points,
+    .leader-unique {
+        font-size: 9px;
+    }
+}
