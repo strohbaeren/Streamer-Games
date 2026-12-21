@@ -213,8 +213,10 @@ if (window.Twitch && window.Twitch.ext) {
         if (viewerId) {
             const viewerProfile = state.players.find((player) => String(player.twitchUserId || '') === viewerId);
             if (viewerProfile) {
-                selectedProfileId = viewerId;
-                window.CatchGameUI?.renderProfile(viewerProfile);
+                if (!selectedProfileId || selectedProfileId === viewerId) {
+                    selectedProfileId = viewerId;
+                    window.CatchGameUI?.renderProfile(viewerProfile);
+                }
                 window.CatchGameUI?.setViewer(viewerProfile);
                 if (!selectedCollectionProfileId) {
                     selectedCollectionProfileId = viewerId;
