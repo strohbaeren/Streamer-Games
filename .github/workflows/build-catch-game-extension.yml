@@ -22,6 +22,7 @@ jobs:
           mkdir -p dist
           zip -j dist/CatchGame_Twitch_Extension.zip \
             StreamerGames/games/catch-game/index.html \
+            StreamerGames/games/catch-game/video_component.html \
             StreamerGames/games/catch-game/game.js \
             StreamerGames/games/catch-game/runtime.js \
             StreamerGames/games/catch-game/styles.css \
