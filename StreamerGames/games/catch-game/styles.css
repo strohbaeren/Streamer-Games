@@ -722,7 +722,9 @@ button {
 
 .collection-toolbar {
     display: flex;
-    gap: 9px;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
 }
 
 .collection-toolbar .profile-search {
@@ -730,7 +732,10 @@ button {
 }
 
 .collection-toolbar select {
+    flex: 0 0 130px;
+    width: 130px;
     max-width: 130px;
+    min-height: 38px;
     padding: 0 9px;
     color: var(--text);
     background: var(--surface);
@@ -767,13 +772,80 @@ button {
 }
 
 .collectible-art {
-    height: 65px;
-    margin-bottom: 10px;
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 10px;
     display: grid;
     place-items: center;
     background: var(--surface-raised);
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    font-size: 21px;
+    font-weight: 700;
+    overflow: hidden;
+}
+
+.collectible-art.mutation-golden {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(231,188,103,0.16), 0 0 13px rgba(231,188,103,0.24);
+}
+
+.collectible-art.mutation-frozen {
+    border-color: #8bd9f5;
+    box-shadow: 0 0 0 2px rgba(139,217,245,0.16), 0 0 13px rgba(139,217,245,0.22);
+}
+
+.collectible-art.mutation-void,
+.collectible-art.mutation-celestial {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 2px rgba(181,154,255,0.17), 0 0 14px rgba(181,154,255,0.25);
+}
+
+.collectible-art.mutation-rainbow {
+    border-color: #d6a6ff;
+    box-shadow: 0 0 0 2px rgba(214,166,255,0.18), 0 0 14px rgba(214,166,255,0.28);
+}
+
+.collectible-art.mutation-corrupted {
+    border-color: var(--red);
+    box-shadow: 0 0 0 2px rgba(228,127,136,0.17), 0 0 14px rgba(228,127,136,0.24);
+}
+
+.collection-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+}
+
+.collection-page-button {
+    min-width: 30px;
+    height: 30px;
+    padding: 0 9px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 6px;
-    font-size: 27px;
+    cursor: pointer;
+}
+
+.collection-page-button:hover:not(:disabled),
+.collection-page-button.active {
+    color: var(--text);
+    background: var(--accent-soft);
+    border-color: var(--accent);
+}
+
+.collection-page-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.collection-page-status {
+    margin: 0 5px;
+    color: var(--muted);
+    font-size: 9px;
 }
 
 .collectible-card strong {
@@ -1210,9 +1282,15 @@ button {
         flex-wrap: wrap;
     }
 
+    .collection-toolbar {
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
     .collection-toolbar select {
         min-height: 37px;
-        flex: 1;
+        flex: 0 0 124px;
+        width: 124px;
     }
 }
 

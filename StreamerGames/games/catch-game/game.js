@@ -214,6 +214,9 @@ catchForm.addEventListener("submit", (event) => {
 const collectionGrid = document.getElementById("collection-grid");
 const collectionSearch = document.getElementById("collection-search");
 const collectionSort = document.getElementById("collection-sort");
+const collectionPagination = document.getElementById("collection-pagination");
+const COLLECTIONS_PER_PAGE = 8;
+let currentCollectionPage = 1;
 
 function displayCollection() {
     const search = collectionSearch.value.toLowerCase().trim();
@@ -221,24 +224,25 @@ function displayCollection() {
     let results = collectibles.filter((item) => {
         return (
             item.name.toLowerCase().includes(search) ||
-            (item.mutation &&
-                item.mutation.toLowerCase().includes(search))
+            (item.mutation && item.mutation.toLowerCase().includes(search))
         );
     });
 
     if (collectionSort.value === "rarest") {
         results.sort((a, b) => b.rarity - a.rarity);
-    }
-
-    if (collectionSort.value === "common") {
+    } else if (collectionSort.value === "common") {
         results.sort((a, b) => a.rarity - b.rarity);
-    }
-
-    if (collectionSort.value === "name") {
+    } else if (collectionSort.value === "name") {
         results.sort((a, b) => a.name.localeCompare(b.name));
     }
 
+    const totalPages = Math.max(1, Math.ceil(results.length / COLLECTIONS_PER_PAGE));
+    currentCollectionPage = Math.min(currentCollectionPage, totalPages);
+    const startIndex = (currentCollectionPage - 1) * COLLECTIONS_PER_PAGE;
+    const pageResults = results.slice(startIndex, startIndex + COLLECTIONS_PER_PAGE);
+
     collectionGrid.innerHTML = "";
+    collectionPagination.innerHTML = "";
 
     if (results.length === 0) {
         collectionGrid.innerHTML = `
@@ -251,24 +255,76 @@ function displayCollection() {
         return;
     }
 
-    results.forEach((item) => {
+    pageResults.forEach((item) => {
         const card = document.createElement("div");
+        const mutationClass = item.mutation
+            ? `mutation-${item.mutation.toLowerCase().replace(/[^a-z0-9_-]/g, "")}`
+            : "";
 
-        card.className = `collectible-card ${item.style}`;
-
+        card.className = `collectible-card ${item.style || ""}`;
         card.innerHTML = `
-            <div class="collectible-art">${item.icon}</div>
+            <div class="collectible-art ${mutationClass}" aria-label="${item.mutation ? item.mutation + " mutation" : "No mutation"} avatar preview">
+                ${item.icon}
+            </div>
             <strong>${item.name}</strong>
             <small>${item.mutation || "No mutation"}</small>
             <div class="rarity">1 / ${item.rarity.toLocaleString()}</div>
         `;
-
         collectionGrid.appendChild(card);
     });
+
+    if (totalPages > 1) {
+        const previous = document.createElement("button");
+        previous.className = "collection-page-button";
+        previous.textContent = "‹";
+        previous.setAttribute("aria-label", "Previous page");
+        previous.disabled = currentCollectionPage === 1;
+        previous.addEventListener("click", () => {
+            currentCollectionPage--;
+            displayCollection();
+        });
+        collectionPagination.appendChild(previous);
+
+        for (let page = 1; page <= totalPages; page++) {
+            const button = document.createElement("button");
+            button.className = "collection-page-button";
+            button.textContent = page;
+            button.setAttribute("aria-label", `Page ${page}`);
+            button.setAttribute("aria-current", page === currentCollectionPage ? "page" : "false");
+            if (page === currentCollectionPage) button.classList.add("active");
+            button.addEventListener("click", () => {
+                currentCollectionPage = page;
+                displayCollection();
+            });
+            collectionPagination.appendChild(button);
+        }
+
+        const next = document.createElement("button");
+        next.className = "collection-page-button";
+        next.textContent = "›";
+        next.setAttribute("aria-label", "Next page");
+        next.disabled = currentCollectionPage === totalPages;
+        next.addEventListener("click", () => {
+            currentCollectionPage++;
+            displayCollection();
+        });
+        collectionPagination.appendChild(next);
+
+        const status = document.createElement("span");
+        status.className = "collection-page-status";
+        status.textContent = `${currentCollectionPage} / ${totalPages}`;
+        collectionPagination.appendChild(status);
+    }
 }
 
-collectionSearch.addEventListener("input", displayCollection);
-collectionSort.addEventListener("change", displayCollection);
+collectionSearch.addEventListener("input", () => {
+    currentCollectionPage = 1;
+    displayCollection();
+});
+collectionSort.addEventListener("change", () => {
+    currentCollectionPage = 1;
+    displayCollection();
+});
 
 // =========================================
 // PROFILE SEARCH - VISUAL DEMO
