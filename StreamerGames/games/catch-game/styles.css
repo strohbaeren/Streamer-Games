@@ -1471,3 +1471,25 @@ button {
     #feed .command-form button { padding: 0 13px; }
     #feed .command-note { margin-top: 5px; font-size: 8px; }
 }
+
+
+/* INLINE HEADINGS FOR ALL CATCH GAME PANELS */
+@media (min-width: 401px) {
+    .screen-heading {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: 14px;
+    }
+
+    .screen-heading-title { min-width: 0; }
+    .screen-heading .eyebrow { margin-bottom: 3px; }
+    .screen-heading h1 { margin: 0; }
+    .screen-heading p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.4;
+    }
+    .screen-heading .coming-tag { justify-self: end; }
+}
