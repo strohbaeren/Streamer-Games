@@ -266,9 +266,11 @@ function displayCollection() {
             <div class="collectible-art ${mutationClass}" aria-label="${item.mutation ? item.mutation + " mutation" : "No mutation"} avatar preview">
                 ${item.icon}
             </div>
-            <strong>${item.name}</strong>
-            <small>${item.mutation || "No mutation"}</small>
-            <div class="rarity">1 / ${item.rarity.toLocaleString()}</div>
+            <div class="collectible-details">
+                <strong>${item.name}</strong>
+                <small>${item.mutation || "No mutation"}</small>
+                <div class="rarity">1 / ${item.rarity.toLocaleString()}</div>
+            </div>
         `;
         collectionGrid.appendChild(card);
     });
