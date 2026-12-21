@@ -11,20 +11,17 @@
     <div class="catch-app">
 
         <header class="topbar">
+            <img class="topbar-banner" alt="" aria-hidden="true">
             <div class="brand">
-                <button class="exit-game-button" id="exit-game-button" title="Exit game">
-                    ← Exit
-                </button>
                 <div class="brand-icon">C</div>
                 <div>
                     <div class="brand-name">CATCH GAME</div>
-                    <div class="channel-name">CHANNEL GAME WORLD</div>
                 </div>
             </div>
 
-            <div class="viewer">
-                <div class="viewer-avatar">P</div>
-                <span>PlayerOne</span>
+            <div class="viewer" title="Click to share your Twitch identity">
+                <div class="viewer-avatar">?</div>
+                <span id="viewer-username">Twitch Viewer</span>
                 <span class="online-dot"></span>
             </div>
         </header>
@@ -99,16 +96,16 @@
                 <div class="command-area">
                     <div class="command-description">
                         <span class="command-symbol">⌘</span>
-                        <span>Send a catch command</span>
+                        <span>Catch commands run through Twitch chat</span>
                     </div>
                     <form id="catch-form" class="command-form">
                         <input id="catch-input" type="text"
-                            placeholder="Try !catch @username..."
+                            placeholder="!catch @username"
                             autocomplete="off">
-                        <button type="submit">Send <span>➤</span></button>
+                        <button type="submit">How to catch <span>➤</span></button>
                     </form>
                     <div class="command-note" id="command-note">
-                        Your command won't appear in the public feed.
+                        Type !catch @username in Twitch chat. Streamer.bot handles the real catch.
                     </div>
                 </div>
             </section>
@@ -125,48 +122,48 @@
                 <div class="profile-card">
                     <div class="profile-banner"></div>
                     <div class="profile-main">
-                        <div class="large-avatar">P</div>
+                        <div class="large-avatar">?</div>
                         <div class="profile-identity">
-                            <h2>PlayerOne</h2>
-                            <span class="rank-label">CHANNEL MEMBER</span>
+                            <h2>No profile selected</h2>
+                            <span class="rank-label">NO PROFILE</span>
                         </div>
-                        <span class="profile-status">● ONLINE</span>
+                        <span class="profile-status">● PUBLIC PROFILE</span>
                     </div>
 
                     <div class="profile-stats">
                         <div class="stat">
                             <span>LEVEL</span>
-                            <strong>12</strong>
+                            <strong>—</strong>
                         </div>
                         <div class="stat">
                             <span>SUCCESSFUL CATCHES</span>
-                            <strong>145</strong>
+                            <strong>—</strong>
                         </div>
                         <div class="stat">
                             <span>COLLECTED</span>
-                            <strong>87</strong>
+                            <strong>—</strong>
                         </div>
                         <div class="stat">
                             <span>MUTATION LUCK</span>
-                            <strong class="accent-text">1.5×</strong>
-                        </div><div class="stat leaderboard-rank-stat"><span>LEADERBOARD RANK</span><strong>#55</strong></div>
+                            <strong class="accent-text">—</strong>
+                        </div><div class="stat leaderboard-rank-stat"><span>LEADERBOARD RANK</span><strong>—</strong></div>
                     </div>
                 </div>
 
                 <div class="content-heading">
                     <h2>Progression</h2>
-                    <span>LEVEL 12</span>
+                    <span>LEVEL —</span>
                 </div>
 
                 <div class="progress-card">
                     <div class="progress-info">
                         <strong>Next level</strong>
-                        <span>18 / 25 catches</span>
+                        <span>Waiting for profile data</span>
                     </div>
                     <div class="progress-track">
-                        <div class="progress-fill" style="width:72%"></div>
+                        <div class="progress-fill" style="width:0%"></div>
                     </div>
-                    <small>7 more successful catches to reach level 13.</small>
+                    <small>Search for a player or connect your Twitch account.</small>
                 </div>
 
                 <div class="content-heading">
@@ -177,20 +174,29 @@
                 <div class="trait-summary">
                     <div class="trait-symbol">✧</div>
                     <div>
-                        <strong>Critical</strong>
-                        <span>Special trait · Mutation bonus</span>
+                        <strong>No active trait</strong>
+                        <span>Connect Streamer.bot to see active traits.</span>
                     </div>
-                    <span class="tier-tag mythic">MYTHIC</span>
+                    <span class="tier-tag">NONE</span>
                 </div>
             </section>
 
             <!-- COLLECTIONS -->
             <section class="screen" id="collections">
 
-<div class="collection-toolbar">
+                <div class="profile-search collection-player-search">
+                    <span>⌕</span>
+                    <input type="text" placeholder="Search a Twitch username (e.g. streamelements)..."
+                        id="collection-player-search" autocomplete="off">
+                </div>
+                <div class="collection-player-status" id="collection-player-status">
+                    Search for a player to view their collection.
+                </div>
+
+                <div class="collection-toolbar">
                     <div class="profile-search">
                         <span>⌕</span>
-                        <input type="text" placeholder="Search collections..."
+                        <input type="text" placeholder="Filter this collection..."
                             id="collection-search">
                     </div>
                     <select id="collection-sort">
@@ -203,15 +209,15 @@
                 <div class="collection-summary">
                     <div>
                         <span>COLLECTED</span>
-                        <strong>87</strong>
+                        <strong>0</strong>
                     </div>
                     <div>
                         <span>UNIQUE PLAYERS</span>
-                        <strong>64</strong>
+                        <strong>0</strong>
                     </div>
                     <div>
                         <span>RAREST CATCH</span>
-                        <strong>1 / 10,000</strong>
+                        <strong>—</strong>
                     </div>
                 </div>
 
@@ -222,35 +228,34 @@
 
             <!-- LEADERBOARD -->
             <section class="screen" id="leaderboard">
-
                 <div class="leaderboard-info">
-                    <p>Each catch gives points based on how rare that user is. A 1 in 10 catch gives 10 points.</p>
+                    <p>Collection points add the combined rarity of each unique collectible across a player's collection.</p>
                     <span class="season-tag">ALL TIME</span>
                 </div>
 
                 <div class="podium">
                     <div class="podium-player second">
-                        <div class="podium-avatar">S</div>
+                        <div class="podium-avatar">—</div>
                         <span class="podium-place">2ND</span>
-                        <strong>StarGazer</strong>
-                        <span class="podium-points">180,000 pts</span>
-                        <small>42 unique people</small>
+                        <strong>Waiting</strong>
+                        <span class="podium-points">—</span>
+                        <small>No data yet</small>
                         <div class="podium-block">02</div>
                     </div>
                     <div class="podium-player first">
-                        <div class="podium-avatar">N</div>
+                        <div class="podium-avatar">—</div>
                         <span class="podium-place">1ST</span>
-                        <strong>NightOwl</strong>
-                        <span class="podium-points">250,000 pts</span>
-                        <small>58 unique people</small>
+                        <strong>Waiting</strong>
+                        <span class="podium-points">—</span>
+                        <small>No data yet</small>
                         <div class="podium-block">01</div>
                     </div>
                     <div class="podium-player third">
-                        <div class="podium-avatar">D</div>
+                        <div class="podium-avatar">—</div>
                         <span class="podium-place">3RD</span>
-                        <strong>DarkMatter</strong>
-                        <span class="podium-points">125,000 pts</span>
-                        <small>36 unique people</small>
+                        <strong>Waiting</strong>
+                        <span class="podium-points">—</span>
+                        <small>No data yet</small>
                         <div class="podium-block">03</div>
                     </div>
                 </div>
@@ -261,30 +266,7 @@
                         <span>COLLECTION POINTS</span>
                         <span>UNIQUE PEOPLE</span>
                     </div>
-                    <div class="leader-row">
-                        <span class="leader-name"><b>04</b> SilverWing</span>
-                        <strong class="leader-points">98,500</strong>
-                        <span class="leader-unique">29</span>
-                    </div>
-                    <div class="leader-row">
-                        <span class="leader-name"><b>05</b> Moonlight</span>
-                        <strong class="leader-points">76,200</strong>
-                        <span class="leader-unique">24</span>
-                    </div>
-                    <div class="leader-row">
-                        <span class="leader-name"><b>06</b> PixelFox</span>
-                        <strong class="leader-points">51,750</strong>
-                        <span class="leader-unique">19</span>
-                    </div>
-                    <div class="leader-row">
-                        <span class="leader-name"><b>07</b> Crimson</span>
-                        <strong class="leader-points">32,400</strong>
-                        <span class="leader-unique">15</span>
-                    </div>
-<div class="leader-row"><span class="leader-name"><b>08</b> Ember</span><strong class="leader-points">24,800</strong><span class="leader-unique">13</span></div>
-<div class="leader-row"><span class="leader-name"><b>09</b> FrostByte</span><strong class="leader-points">19,600</strong><span class="leader-unique">11</span></div>
-<div class="leader-row"><span class="leader-name"><b>10</b> Echo</span><strong class="leader-points">15,200</strong><span class="leader-unique">9</span></div>
-<div class="leader-row current-player-rank"><span class="leader-name"><b>#55</b> PlayerOne <small>YOUR CURRENT RANK</small></span><strong class="leader-points">—</strong><span class="leader-unique">—</span></div>
+                    <p class="empty-state">Waiting for Streamer.bot leaderboard data.</p>
                 </div>
                 <div class="leaderboard-note">
                     Collection points are based on each player's unique collection.
@@ -319,17 +301,17 @@
 <div class="active-trait-card">
                     <div class="active-trait-top">
                         <span>YOUR ACTIVE TRAIT</span>
-                        <span class="tier-tag mythic">MYTHIC</span>
+                        <span class="tier-tag">NONE</span>
                     </div>
                     <div class="active-trait-content">
                         <div class="trait-symbol large">✧</div>
                         <div>
-                            <h2>Critical</h2>
-                            <p>A powerful trait with a special mutation bonus.</p>
+                            <h2>No active trait</h2>
+                            <p>Select a player to view their active trait.</p>
                         </div>
                     </div>
                     <div class="trait-description">
-                        Your Just_ mutation chance is increased to 5%.
+                        No active trait selected.
                     </div>
                 </div>
 
@@ -340,10 +322,10 @@
                         <p>You can roll for a new trait once per day.</p>
                     </div>
                     <button id="roll-trait" class="primary-button">
-                        ✧ Roll Trait
+                        ✧ How to roll
                     </button>
                     <div id="roll-message" class="roll-message">
-                        Demo only — trait rolling is not connected yet.
+                        Use !trait in Twitch chat. Streamer.bot handles the daily roll.
                     </div>
                 </div>
 
@@ -359,26 +341,15 @@
                 </div>
                 <div class="rates-card" id="mutation-rates"></div>
                 <div class="rate-disclaimer">
-                    Displayed chances are illustrative prototype values.
-                    Final calculations will use the game's configured rules.
+                    These base rates are published by Streamer.bot. Trait effects and mutation luck are calculated there too.
                 </div>
             </section>
 
         </main>
     </div>
 
-    <script src="engine/config.js"></script>
-    <script src="engine/core.js"></script>
-    <script src="engine/difficulty.js"></script>
-    <script src="engine/profiles.js"></script>
-    <script src="engine/transactions.js"></script>
     <script src="game.js"></script>
     <script src="https://extension-files.twitch.tv/helper/v1/twitch-ext.min.js"></script>
-    <script src="engine/twitch-auth.js"></script>
-    <script>
-        // Set this to the public HTTPS URL of the Catch Game backend before testing on Twitch.
-        window.CATCH_GAME_API_URL = window.CATCH_GAME_API_URL || "";
-    </script>
-    <script src="engine/runtime.js"></script>
+    <script src="runtime.js"></script>
 </body>
 </html>

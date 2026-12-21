@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111318">
+    <title>Catch Game</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="catch-app">
+
+        <header class="topbar">
+            <img class="topbar-banner" alt="" aria-hidden="true">
+            <div class="brand">
+                <button class="exit-game-button" id="exit-game-button" title="Exit game">
+                    ← Exit
+                </button>
+                <div class="brand-icon">C</div>
+                <div>
+                    <div class="brand-name">CATCH GAME</div>
+                </div>
+            </div>
+
+            <div class="viewer">
+                <div class="viewer-avatar">?</div>
+                <span>Twitch Viewer</span>
+                <span class="online-dot"></span>
+            </div>
+        </header>
+
+        <nav class="tabs" aria-label="Catch Game navigation">
+            <button class="tab active" data-tab="feed">
+                <span>◉</span> Feed
+            </button>
+            <button class="tab" data-tab="profiles">
+                <span>♙</span> Profiles
+            </button>
+            <button class="tab" data-tab="collections">
+                <span>▦</span> Collections
+            </button>
+            <button class="tab" data-tab="leaderboard">
+                <span>♛</span> Leaderboard
+            </button>
+            <button class="tab" data-tab="battle" disabled aria-disabled="true" title="Battle is temporarily unavailable">
+                <span>⚔</span> Battle
+            </button>
+            <button class="tab" data-tab="traits">
+                <span>✧</span> Traits
+            </button>
+        </nav>
+
+        <main class="main">
+
+            <!-- FEED -->
+            <section class="screen active" id="feed">
+
+<details class="filter-menu" id="feed-filter-menu"><summary class="filter-menu-trigger"><span>Feed filters</span><span class="filter-menu-indicator">▾</span></summary><div class="filter-panel">
+                    <div class="filter-title">FEED FILTERS</div>
+
+                    <div class="filter-controls">
+                        <label class="toggle-control">
+                            <span>
+                                <strong>Mutations only</strong>
+                                <small>Only show catches with mutations</small>
+                            </span>
+                            <input type="checkbox" id="mutation-filter">
+                            <span class="switch"></span>
+                        </label>
+
+                        <label class="rarity-filter">
+                            <span>
+                                <strong>Minimum rarity</strong>
+                                <small>Hide catches below this rarity</small>
+                            </span>
+                            <span class="rarity-input">
+                                <span>1 /</span>
+                                <input type="number" id="rarity-filter"
+                                    min="1" value="1">
+                            </span>
+                        </label>
+                        <label class="toggle-control failed-filter-control">
+                            <span><strong>Hide failed catches</strong><small>Remove failed attempts from the feed</small></span>
+                            <input type="checkbox" id="failed-catch-filter">
+                            <span class="switch"></span>
+                        </label>
+                    </div>
+                </div>
+
+                </details>
+
+                <div class="feed-heading">
+                    <strong>Recent activity</strong>
+                    <span id="feed-count">6 EVENTS</span>
+                </div>
+
+                <div class="activity-window" aria-label="Recent activity messages"><div class="activity-list" id="activity-list"></div></div>
+
+                <div class="command-area">
+                    <div class="command-description">
+                        <span class="command-symbol">⌘</span>
+                        <span>Catch commands run through Twitch chat</span>
+                    </div>
+                    <form id="catch-form" class="command-form">
+                        <input id="catch-input" type="text"
+                            placeholder="!catch @username"
+                            autocomplete="off">
+                        <button type="submit">How to catch <span>➤</span></button>
+                    </form>
+                    <div class="command-note" id="command-note">
+                        Type !catch @username in Twitch chat. Streamer.bot handles the real catch.
+                    </div>
+                </div>
+            </section>
+
+            <!-- PROFILES -->
+            <section class="screen" id="profiles">
+
+<div class="profile-search">
+                    <span>⌕</span>
+                    <input type="text" id="profile-search"
+                        placeholder="Search for a player...">
+                </div>
+
+                <div class="profile-card">
+                    <div class="profile-banner"></div>
+                    <div class="profile-main">
+                        <div class="large-avatar">?</div>
+                        <div class="profile-identity">
+                            <h2>No profile selected</h2>
+                            <span class="rank-label">NO PROFILE</span>
+                        </div>
+                        <span class="profile-status">● PUBLIC PROFILE</span>
+                    </div>
+
+                    <div class="profile-stats">
+                        <div class="stat">
+                            <span>LEVEL</span>
+                            <strong>—</strong>
+                        </div>
+                        <div class="stat">
+                            <span>SUCCESSFUL CATCHES</span>
+                            <strong>—</strong>
+                        </div>
+                        <div class="stat">
+                            <span>COLLECTED</span>
+                            <strong>—</strong>
+                        </div>
+                        <div class="stat">
+                            <span>MUTATION LUCK</span>
+                            <strong class="accent-text">—</strong>
+                        </div><div class="stat leaderboard-rank-stat"><span>LEADERBOARD RANK</span><strong>—</strong></div>
+                    </div>
+                </div>
+
+                <div class="content-heading">
+                    <h2>Progression</h2>
+                    <span>LEVEL —</span>
+                </div>
+
+                <div class="progress-card">
+                    <div class="progress-info">
+                        <strong>Next level</strong>
+                        <span>Waiting for profile data</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width:0%"></div>
+                    </div>
+                    <small>Search for a player or connect your Twitch account.</small>
+                </div>
+
+                <div class="content-heading">
+                    <h2>Active trait</h2>
+                    <span>YOUR CURRENT TRAIT</span>
+                </div>
+
+                <div class="trait-summary">
+                    <div class="trait-symbol">✧</div>
+                    <div>
+                        <strong>No active trait</strong>
+                        <span>Connect Streamer.bot to see active traits.</span>
+                    </div>
+                    <span class="tier-tag">NONE</span>
+                </div>
+            </section>
+
+            <!-- COLLECTIONS -->
+            <section class="screen" id="collections">
+
+<div class="collection-toolbar">
+                    <div class="profile-search">
+                        <span>⌕</span>
+                        <input type="text" placeholder="Search collections..."
+                            id="collection-search">
+                    </div>
+                    <select id="collection-sort">
+                        <option value="rarest">Rarest first</option>
+                        <option value="common">Most common first</option>
+                        <option value="name">Name</option>
+                    </select>
+                </div>
+
+                <div class="collection-summary">
+                    <div>
+                        <span>COLLECTED</span>
+                        <strong>0</strong>
+                    </div>
+                    <div>
+                        <span>UNIQUE PLAYERS</span>
+                        <strong>0</strong>
+                    </div>
+                    <div>
+                        <span>RAREST CATCH</span>
+                        <strong>—</strong>
+                    </div>
+                </div>
+
+                <div class="collection-grid" id="collection-grid"></div>
+
+                <nav class="collection-pagination" id="collection-pagination" aria-label="Collection pages"></nav>
+            </section>
+
+            <!-- LEADERBOARD -->
+            <section class="screen" id="leaderboard">
+                <div class="leaderboard-info">
+                    <p>Collection points add the combined rarity of each unique collectible across a player's collection.</p>
+                    <span class="season-tag">ALL TIME</span>
+                </div>
+
+                <div class="podium">
+                    <div class="podium-player second">
+                        <div class="podium-avatar">—</div>
+                        <span class="podium-place">2ND</span>
+                        <strong>Waiting</strong>
+                        <span class="podium-points">—</span>
+                        <small>No data yet</small>
+                        <div class="podium-block">02</div>
+                    </div>
+                    <div class="podium-player first">
+                        <div class="podium-avatar">—</div>
+                        <span class="podium-place">1ST</span>
+                        <strong>Waiting</strong>
+                        <span class="podium-points">—</span>
+                        <small>No data yet</small>
+                        <div class="podium-block">01</div>
+                    </div>
+                    <div class="podium-player third">
+                        <div class="podium-avatar">—</div>
+                        <span class="podium-place">3RD</span>
+                        <strong>Waiting</strong>
+                        <span class="podium-points">—</span>
+                        <small>No data yet</small>
+                        <div class="podium-block">03</div>
+                    </div>
+                </div>
+
+                <div class="leaderboard-list">
+                    <div class="leaderboard-header">
+                        <span>PLAYER</span>
+                        <span>COLLECTION POINTS</span>
+                        <span>UNIQUE PEOPLE</span>
+                    </div>
+                    <p class="empty-state">Waiting for Streamer.bot leaderboard data.</p>
+                </div>
+                <div class="leaderboard-note">
+                    Collection points are based on each player's unique collection.
+                </div>
+            </section>
+
+            <!-- BATTLE -->
+            <section class="screen" id="battle">
+
+<div class="battle-feature">
+                    <div class="battle-emblem">⚔</div>
+                    <div class="eyebrow">THE ARENA</div>
+                    <h2>Choose your opponent.</h2>
+                    <p>Battle features and rules will be configured for this channel.</p>
+                    <button class="primary-button" disabled>Battle system coming soon</button>
+                </div>
+
+                <div class="content-heading">
+                    <h2>Battle activity</h2>
+                    <span>RECENT MATCHES</span>
+                </div>
+                <div class="empty-state">
+                    <span>⚔</span>
+                    <strong>No battles yet</strong>
+                    <small>Battle results will appear here.</small>
+                </div>
+            </section>
+
+            <!-- TRAITS -->
+            <section class="screen" id="traits">
+
+<div class="active-trait-card">
+                    <div class="active-trait-top">
+                        <span>YOUR ACTIVE TRAIT</span>
+                        <span class="tier-tag">NONE</span>
+                    </div>
+                    <div class="active-trait-content">
+                        <div class="trait-symbol large">✧</div>
+                        <div>
+                            <h2>No active trait</h2>
+                            <p>Select a player to view their active trait.</p>
+                        </div>
+                    </div>
+                    <div class="trait-description">
+                        No active trait selected.
+                    </div>
+                </div>
+
+                <div class="roll-card">
+                    <div>
+                        <div class="eyebrow">DAILY TRAIT ROLL</div>
+                        <h2>Discover a new trait</h2>
+                        <p>You can roll for a new trait once per day.</p>
+                    </div>
+                    <button id="roll-trait" class="primary-button">
+                        ✧ How to roll
+                    </button>
+                    <div id="roll-message" class="roll-message">
+                        Use !trait in Twitch chat. Streamer.bot handles the daily roll.
+                    </div>
+                </div>
+
+                <div class="content-heading">
+                    <h2>Trait rates</h2>
+                    <span>BASE PROBABILITIES</span>
+                </div>
+                <div class="rates-card" id="trait-rates"></div>
+
+                <div class="content-heading">
+                    <h2>Mutation rates</h2>
+                    <span>YOUR CHANCES</span>
+                </div>
+                <div class="rates-card" id="mutation-rates"></div>
+                <div class="rate-disclaimer">
+                    These base rates are published by Streamer.bot. Trait effects and mutation luck are calculated there too.
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="game.js"></script>
+    <script src="https://extension-files.twitch.tv/helper/v1/twitch-ext.min.js"></script>
+    <script src="runtime.js"></script>
+</body>
+</html>
