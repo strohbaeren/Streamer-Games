@@ -427,6 +427,9 @@ button {
     color: var(--gold);
     font-size: inherit;
     font-weight: 700;
+    background: none;
+    background-image: none;
+    -webkit-text-fill-color: var(--gold);
 }
 
 .activity-main .mutation-golden {
