@@ -1,0 +1,40 @@
+name: Build Catch Game Twitch Extension assets
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["feat/direct-streamerbot-pubsub"]
+    paths:
+      - "StreamerGames/games/catch-game/**"
+      - ".github/workflows/catch-game-extension-assets.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  package-extension:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Verify viewer assets
+        working-directory: StreamerGames/games/catch-game
+        run: |
+          test -f index.html
+          test -f video_component.html
+          test -f game.js
+          test -f runtime.js
+          test -f styles.css
+          grep -q 'extension-files.twitch.tv/helper/v1/twitch-ext.min.js' index.html
+          grep -q 'runtime.js' index.html
+          grep -q 'runtime.js' video_component.html
+      - name: Create Twitch extension ZIP
+        working-directory: StreamerGames/games/catch-game
+        run: zip -9 -j "$GITHUB_WORKSPACE/CatchGame-Twitch-Extension-Assets.zip" index.html video_component.html game.js runtime.js styles.css
+      - name: Upload extension ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: CatchGame-Twitch-Extension-Assets
+          path: CatchGame-Twitch-Extension-Assets.zip
+          if-no-files-found: error
+          retention-days: 90
