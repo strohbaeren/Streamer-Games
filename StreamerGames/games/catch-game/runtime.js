@@ -10,12 +10,6 @@ const state = {
     publicConfig: null
 };
 
-const twitchUsers = new Map();
-const pendingTwitchUserIds = new Set();
-let helixToken = "";
-let twitchClientId = "";
-let viewerTwitchId = "";
-
 const pendingSnapshots = new Map();
 const liveEvents = [];
 let viewerId = "";
@@ -55,113 +49,6 @@ function renderActivities() {
     window.CatchGameUI?.setActivities([...mergedEvents.values()].slice(-50));
 }
 
-async function fetchHelixUsers(userIds) {
-    const ids = [...new Set((userIds || []).map((id) => String(id || '').trim()).filter((id) => /^\d+$/.test(id)))];
-    const missing = ids.filter((id) => !twitchUsers.has(id) && !pendingTwitchUserIds.has(id));
-    if (!helixToken || !twitchClientId || missing.length === 0) return;
-    for (let start = 0; start < missing.length; start += 100) {
-        const batch = missing.slice(start, start + 100);
-        batch.forEach((id) => pendingTwitchUserIds.add(id));
-        const params = new URLSearchParams();
-        batch.forEach((id) => params.append('id', id));
-        try {
-            const response = await fetch('https://api.twitch.tv/helix/users?' + params.toString(), {
-                headers: { 'Authorization': 'Extension ' + helixToken, 'Client-Id': twitchClientId }
-            });
-            if (!response.ok) throw new Error('Twitch Get Users returned HTTP ' + response.status);
-            const payload = await response.json();
-            (payload.data || []).forEach((user) => twitchUsers.set(String(user.id), user));
-        } catch (error) {
-            console.warn('Catch Game could not load Twitch profile details:', error);
-        } finally {
-            batch.forEach((id) => pendingTwitchUserIds.delete(id));
-        }
-    }
-    applyTwitchProfilesToSnapshot();
-}
-
-function applyTwitchProfilesToSnapshot() {
-    state.players.forEach((player) => {
-        const user = twitchUsers.get(String(player.twitchUserId || ''));
-        if (!user) return;
-        player.username = user.login || player.username;
-        player.displayName = user.display_name || player.displayName || player.username;
-        player.profileImageUrl = user.profile_image_url || '';
-    });
-    state.leaderboard.forEach((player) => {
-        const user = twitchUsers.get(String(player.twitchUserId || ''));
-        if (!user) return;
-        player.username = user.login || player.username;
-        player.displayName = user.display_name || player.displayName || player.username;
-        player.profileImageUrl = user.profile_image_url || '';
-    });
-    state.players.forEach((player) => {
-        (player.collection || []).forEach((item) => {
-            const user = twitchUsers.get(String(item.targetUserId || ''));
-            if (!user) return;
-            item.username = user.login || item.username;
-            item.displayName = user.display_name || item.displayName || item.username;
-            item.profileImageUrl = user.profile_image_url || '';
-        });
-    });
-    window.CatchGameUI?.renderLeaderboard(state.leaderboard);
-    const profileId = String(selectedProfileId || viewerTwitchId || '');
-    const profile = state.players.find((player) => String(player.twitchUserId || '') === profileId);
-    if (profile) window.CatchGameUI?.renderProfile(profile);
-    const collectionId = String(selectedCollectionProfileId || profileId);
-    const collectionProfile = state.players.find((player) => String(player.twitchUserId || '') === collectionId);
-    if (collectionProfile) window.CatchGameUI?.setCollection(collectionProfile);
-}
-
-async function fetchCurrentViewer() {
-    if (!helixToken || !twitchClientId) return;
-    try {
-        const response = await fetch('https://api.twitch.tv/helix/users', {
-            headers: { 'Authorization': 'Extension ' + helixToken, 'Client-Id': twitchClientId }
-        });
-        if (!response.ok) throw new Error('Twitch viewer lookup returned HTTP ' + response.status);
-        const payload = await response.json();
-        const user = Array.isArray(payload.data) ? payload.data[0] : null;
-        if (!user) return;
-        viewerTwitchId = String(user.id || '');
-        viewerId = viewerTwitchId;
-        twitchUsers.set(viewerTwitchId, user);
-        window.CatchGameUI?.setViewer(user);
-        if (state.players.length) {
-            applyTwitchProfilesToSnapshot();
-            const profile = state.players.find((player) => String(player.twitchUserId || '') === viewerTwitchId);
-            if (profile) {
-                selectedProfileId = viewerTwitchId;
-                window.CatchGameUI?.renderProfile(profile);
-                if (!selectedCollectionProfileId) {
-                    selectedCollectionProfileId = viewerTwitchId;
-                    window.CatchGameUI?.setCollection(profile);
-                }
-            }
-        }
-    } catch (error) {
-        console.warn('Catch Game could not identify the current Twitch viewer:', error);
-        const linkedId = String(window.Twitch?.ext?.viewer?.id || '');
-        if (/^\d+$/.test(linkedId)) {
-            viewerTwitchId = linkedId;
-            viewerId = linkedId;
-            fetchHelixUsers([linkedId]).then(() => {
-                const user = twitchUsers.get(linkedId);
-                if (user) window.CatchGameUI?.setViewer(user);
-            });
-        }
-    }
-}
-
-function requestSnapshotTwitchProfiles() {
-    const ids = [];
-    state.players.forEach((player) => {
-        if (player.twitchUserId) ids.push(player.twitchUserId);
-        (player.collection || []).forEach((item) => { if (item.targetUserId) ids.push(item.targetUserId); });
-    });
-    state.leaderboard.forEach((player) => { if (player.twitchUserId) ids.push(player.twitchUserId); });
-    fetchHelixUsers(ids);
-}
 function applySnapshot(snapshot) {
     if (!snapshot || snapshot.type !== "snapshot" || snapshot.version !== 1) return;
 
@@ -173,7 +60,6 @@ function applySnapshot(snapshot) {
     renderActivities();
     window.CatchGameUI?.renderPublicConfig(state.publicConfig);
     window.CatchGameUI?.renderLeaderboard(state.leaderboard);
-    requestSnapshotTwitchProfiles();
 
     const profileLookupId = String(selectedProfileId || viewerId || "");
     const preferred = profileLookupId
@@ -315,22 +201,21 @@ window.addEventListener("catchgame:collection-search", (event) => selectCollecti
 
 if (window.Twitch && window.Twitch.ext) {
     window.Twitch.ext.onAuthorized((auth) => {
-        // auth.userId is opaque; use the Extension Helix JWT for the real Twitch account.
-        helixToken = String(auth?.helixToken || '');
-        twitchClientId = String(auth?.clientId || '');
-        const linkedId = String(window.Twitch?.ext?.viewer?.id || '');
-        viewerTwitchId = /^\d+$/.test(linkedId) ? linkedId : '';
-        viewerId = viewerTwitchId;
-        if (viewerTwitchId && !selectedProfileId) selectedProfileId = viewerTwitchId;
-        fetchCurrentViewer();
-        requestSnapshotTwitchProfiles();
+        // auth.userId is an opaque Extension ID. viewer.id is the numeric Twitch ID
+        // only when the viewer has shared their identity with this Extension.
+        const linkedId = String(window.Twitch?.ext?.viewer?.id || '').trim();
+        viewerId = /^\\d+$/.test(linkedId) ? linkedId : '';
+        if (!selectedProfileId && viewerId) selectedProfileId = viewerId;
         console.info('Catch Game Twitch authorization:', {
-            hasHelixToken: !!helixToken,
-            hasClientId: !!twitchClientId,
-            hasLinkedViewerId: !!viewerTwitchId
+            hasLinkedViewerId: !!viewerId
         });
     });
     window.Twitch.ext.listen("broadcast", onBroadcast);
+    document.querySelector('.viewer')?.addEventListener('click', () => {
+        if (!window.Twitch?.ext?.viewer?.id && window.Twitch?.ext?.actions?.requestIdShare) {
+            window.Twitch.ext.actions.requestIdShare();
+        }
+    });
 }
 
 console.log("Catch Game viewer loaded in read-only PubSub mode.");
