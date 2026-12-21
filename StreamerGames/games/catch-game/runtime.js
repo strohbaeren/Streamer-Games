@@ -41,7 +41,7 @@ function toActivity(event) {
 
 function renderActivities() {
     const mergedEvents = new Map();
-    [...state.events.map(toActivity), ...liveEvents].forEach((activity) => {
+    [...state.events.map(toActivity).filter((activity) => activity.type !== "failed"), ...liveEvents].forEach((activity) => {
         const key = activity.eventId || [activity.type, activity.catcher, activity.target, activity.time].join("|");
         mergedEvents.set(key, activity);
     });
