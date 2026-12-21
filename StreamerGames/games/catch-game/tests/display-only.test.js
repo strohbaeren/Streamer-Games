@@ -32,16 +32,12 @@ test("viewer UI tells users to issue commands in Twitch chat", () => {
     assert.doesNotMatch(game, /CatchGameConfig/);
 });
 
-test("local relay is restricted to the broadcaster and only forwards Streamer.bot output", () => {
-    const live = read("live.js");
-    assert.match(live, /twitchRole === "broadcaster"/);
-    assert.match(live, /new window\.StreamerbotClient/);
-    assert.match(live, /client\.on\("General\.Custom"/);
-    assert.match(live, /doAction\(snapshotActionId\)/);
-    assert.match(live, /kind: "catchgame\.event"/);
-    assert.match(live, /kind: "catchgame\.snapshot\.chunk"/);
-    assert.match(live, /Twitch\.ext\.send\("broadcast"/);
-    assert.match(live, /setTimeout\(sendNextPubSub, 1000\)/);
-    assert.match(live, /CompressionStream/);
-    assert.match(read("live.html"), /cdn\.jsdelivr\.net\/npm\/@streamerbot\/client@2\.0\.2/);
+test("viewer page receives updates directly from Twitch Extension PubSub", () => {
+    const runtime = read("runtime.js");
+    assert.match(runtime, /Twitch\.ext\.listen\("broadcast"/);
+    assert.match(runtime, /catchgame\.snapshot\.chunk/);
+    assert.match(runtime, /catchgame\.event/);
+    assert.match(runtime, /DecompressionStream/);
+    assert.equal(existsSync(new URL("live.js", base)), false);
+    assert.equal(existsSync(new URL("live.html", base)), false);
 });
