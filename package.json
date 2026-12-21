@@ -2,11 +2,11 @@
   "name": "streamer-games",
   "private": true,
   "version": "0.1.0",
-  "description": "Twitch extension games and platform-independent game engines",
+  "description": "Twitch extension game interfaces and read-only display clients",
   "scripts": {
-    "test": "node --test StreamerGames/games/catch-game/tests/*.test.js StreamerGames/games/catch-game/backend/tests/*.test.js",
-    "test:catch-game": "node --test StreamerGames/games/catch-game/tests/*.test.js",
-    "test:backend": "node --test StreamerGames/games/catch-game/backend/tests/*.test.js"
+    "test": "node --test StreamerGames/games/catch-game/tests/display-only.test.js",
+    "test:catch-game": "node --test StreamerGames/games/catch-game/tests/display-only.test.js",
+    "test:display-only": "node --test StreamerGames/games/catch-game/tests/display-only.test.js"
   },
   "engines": {
     "node": ">=20"
