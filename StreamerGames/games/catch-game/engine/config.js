@@ -106,7 +106,7 @@
       Object.freeze({ name: 'Rare', chance: 15, traits: ['Voidborn', 'Elusive'] }),
       Object.freeze({ name: 'Epic', chance: 7, traits: ['Unstable'] }),
       Object.freeze({ name: 'Legendary', chance: 2, traits: ['Legendary'] }),
-      Object.freeze({ name: 'Mythic', chance: 1, traits: ['Unobtainable'] })
+      Object.freeze({ name: 'Mythic', chance: 1, traits: ['Critical'] })
     ]),
     traitDifficultyMultipliers: Object.freeze({
       Prismatic: 1.25,
