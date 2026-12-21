@@ -1634,3 +1634,25 @@ button {
         font-size: 9px;
     }
 }
+
+
+/* COLLAPSIBLE FEED FILTERS */
+#feed .filter-menu { flex: 0 0 auto; margin-bottom: 7px; }
+#feed .filter-menu-trigger { min-height: 29px; padding: 5px 10px; display: flex; align-items: center; justify-content: space-between; color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 7px; font-size: 10px; font-weight: 700; cursor: pointer; list-style: none; }
+#feed .filter-menu-trigger::-webkit-details-marker { display: none; }
+#feed .filter-menu[open] .filter-menu-trigger { margin-bottom: 6px; color: var(--text); border-color: var(--accent); }
+#feed .filter-menu-indicator { transition: transform .15s ease; }
+#feed .filter-menu[open] .filter-menu-indicator { transform: rotate(180deg); }
+#feed .filter-menu .filter-panel { margin: 0; }
+#feed .failed-filter-control { grid-column: 1 / -1; }
+#feed .failed-activity .activity-main { color: var(--muted); }
+#feed .failed-activity .activity-meta { color: #e47777; }
+.current-player-rank { margin-top: 5px; border-top: 2px solid var(--accent) !important; background: var(--accent-soft); }
+.current-player-rank .leader-name b, .leaderboard-rank-stat strong { color: var(--accent); }
+.current-player-rank .leader-name small { margin-left: 2px; color: var(--accent); font-size: 7px; font-weight: 800; letter-spacing: .5px; }
+@media (min-width: 601px) {
+ #feed .filter-menu-trigger { min-height: 26px; padding: 4px 9px; }
+ #feed .filter-menu[open] .filter-panel { padding: 7px 10px; }
+ #feed .activity-list { gap: 7px; }
+ #feed .activity-item { padding-top: 8px; padding-bottom: 8px; }
+}
