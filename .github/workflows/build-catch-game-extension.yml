@@ -26,7 +26,8 @@ jobs:
             StreamerGames/games/catch-game/runtime.js \
             StreamerGames/games/catch-game/styles.css \
             StreamerGames/games/catch-game/live.html \
-            StreamerGames/games/catch-game/live.js
+            StreamerGames/games/catch-game/live.js \
+            StreamerGames/games/catch-game/streamerbot-client.js
       - name: Upload extension ZIP
         uses: actions/upload-artifact@v4
         with:
