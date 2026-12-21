@@ -208,7 +208,11 @@ if (window.Twitch && window.Twitch.ext) {
         // auth.userId is an opaque Extension ID. viewer.id is the numeric Twitch ID
         // only when the viewer has shared their identity with this Extension.
         const linkedId = String(window.Twitch?.ext?.viewer?.id || '').trim();
-        viewerId = /^\d+$/.test(linkedId) ? linkedId : '';
+        const viewerRole = String(window.Twitch?.ext?.viewer?.role || '');
+        const broadcasterId = String(auth?.channelId || '').trim();
+        viewerId = /^\d+$/.test(linkedId)
+            ? linkedId
+            : (viewerRole === 'broadcaster' && /^\d+$/.test(broadcasterId) ? broadcasterId : '');
         if (!selectedProfileId && viewerId) selectedProfileId = viewerId;
         if (viewerId) {
             const viewerProfile = state.players.find((player) => String(player.twitchUserId || '') === viewerId);
@@ -230,7 +234,7 @@ if (window.Twitch && window.Twitch.ext) {
     });
     window.Twitch.ext.listen("broadcast", onBroadcast);
     document.querySelector('.viewer')?.addEventListener('click', () => {
-        if (!window.Twitch?.ext?.viewer?.id && window.Twitch?.ext?.actions?.requestIdShare) {
+        if (!window.Twitch?.ext?.viewer?.id && window.Twitch?.ext?.viewer?.role !== 'broadcaster' && window.Twitch?.ext?.actions?.requestIdShare) {
             window.Twitch.ext.actions.requestIdShare();
         }
     });
