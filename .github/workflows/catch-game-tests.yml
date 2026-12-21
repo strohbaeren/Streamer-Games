@@ -50,4 +50,4 @@ jobs:
           name: CatchGame-StreamerBot-1.2.0
           path: backend/StreamerBot/Packages/CatchGame_StreamBot_1.2.0.sb
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 90
