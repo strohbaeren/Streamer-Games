@@ -37,6 +37,8 @@ test("local relay is restricted to the broadcaster and only forwards Streamer.bo
     assert.match(live, /twitchRole === "broadcaster"/);
     assert.match(live, /new window\.StreamerbotClient/);
     assert.match(live, /client\.on\("General\.Custom"/);
+    assert.match(live, /typeof envelope === "string"/);
+    assert.match(live, /envelope = JSON\.parse\(envelope\)/);
     assert.match(live, /doAction\(snapshotActionId\)/);
     assert.match(live, /kind: "catchgame\.event"/);
     assert.match(live, /kind: "catchgame\.snapshot\.chunk"/);
