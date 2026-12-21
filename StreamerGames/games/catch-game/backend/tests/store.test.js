@@ -71,7 +71,7 @@ test("stores newest feed events and enforces the requested event limit", async (
 test("rejects invalid Twitch identifiers and corrupted data instead of overwriting it", async () => {
   await withStore(async (store, filePath) => {
     await assert.rejects(store.getPlayer("../bad", "123"), /channel ID/);
-    await assert.rejects(store.getPlayer("123", "abc"), /player ID/);
+    await assert.rejects(store.getPlayer("123", "invalid/id"), /player ID/);
     await fs.mkdir(path.dirname(filePath), { recursive: true });
     await fs.writeFile(filePath, "{broken", "utf8");
     await assert.rejects(store.getChannelSnapshot("123"), /corrupted/);
