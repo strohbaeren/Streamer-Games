@@ -160,7 +160,7 @@ function displayFeed() {
         return;
     }
 
-    visibleActivities.forEach((activity) => {
+    [...visibleActivities].reverse().forEach((activity) => {
         const item = document.createElement("div");
 
         item.className = `activity-item${activity.type === "failed" ? " failed-activity" : ""}`;
@@ -196,6 +196,9 @@ function displayFeed() {
 
         activityList.appendChild(item);
     });
+
+    // Keep the newest chat messages in view, like Twitch chat.
+    activityList.scrollTop = activityList.scrollHeight;
 }
 
 mutationFilter.addEventListener("change", displayFeed);
