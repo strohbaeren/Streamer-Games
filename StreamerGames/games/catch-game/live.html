@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Catch Game — Live Relay</title>
+    <style>
+        :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; }
+        body { margin: 0; padding: 24px; background: #101116; color: #f3f4f6; }
+        main { max-width: 680px; margin: 0 auto; }
+        h1 { margin: 0 0 8px; font-size: 24px; }
+        p { color: #a8adba; line-height: 1.5; }
+        .panel { margin-top: 18px; padding: 20px; border: 1px solid #30333d; border-radius: 14px; background: #191b23; }
+        label { display: block; margin: 12px 0 6px; color: #c8ccd5; font-size: 13px; }
+        input { box-sizing: border-box; width: 100%; padding: 11px 12px; border: 1px solid #3a3e4a; border-radius: 8px; background: #101116; color: #fff; }
+        .grid { display: grid; grid-template-columns: 1fr 110px; gap: 12px; }
+        button { margin-top: 16px; padding: 11px 16px; border: 0; border-radius: 8px; background: #9147ff; color: #fff; font-weight: 700; cursor: pointer; }
+        button.secondary { margin-left: 8px; background: #343844; }
+        button:disabled { opacity: .45; cursor: not-allowed; }
+        #status { margin-top: 14px; padding: 12px; border-radius: 8px; background: #11141b; color: #d5d9e2; }
+        #details { margin-top: 8px; color: #9299a8; font-size: 12px; }
+        .warning { color: #e8c67a; }
+        .good { color: #7bdba1; }
+        code { color: #d4b7ff; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Catch Game — Live Relay</h1>
+    <p>This broadcaster-only page connects to Streamer.bot on this computer and forwards its read-only game updates to Twitch viewers.</p>
+
+    <section class="panel">
+        <div class="grid">
+            <div>
+                <label for="host">Streamer.bot host</label>
+                <input id="host" value="127.0.0.1" autocomplete="off">
+            </div>
+            <div>
+                <label for="port">Port</label>
+                <input id="port" value="8080" inputmode="numeric">
+            </div>
+        </div>
+        <label for="password">Streamer.bot WebSocket password (if enabled)</label>
+        <input id="password" type="password" autocomplete="off" placeholder="Leave blank if authentication is disabled">
+        <button id="connect">Connect to Streamer.bot</button>
+        <button id="disconnect" class="secondary" disabled>Disconnect</button>
+        <div id="status">Waiting for Twitch authorization…</div>
+        <div id="details">Keep this Live Config page open while the extension is in use. The password is kept only in this page's memory.</div>
+    </section>
+
+    <section class="panel">
+        <strong>Important</strong>
+        <p class="warning">Do not expose Streamer.bot's WebSocket port to the internet or your LAN. Keep it bound to localhost. This relay is only for the broadcaster's own computer.</p>
+        <p>Viewers cannot send game commands through this page. They only receive snapshots and events that Streamer.bot has already produced.</p>
+    </section>
+</main>
+<script src="https://extension-files.twitch.tv/helper/v1/twitch-ext.min.js"></script>
+<script src="live.js"></script>
+</body>
+</html>
