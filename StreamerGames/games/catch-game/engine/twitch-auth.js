@@ -15,9 +15,11 @@
       available: Boolean(twitchApi?.ext),
       authorized: false,
       token: null,
+      helixToken: null,
       opaqueUserId: null,
       role: null,
-      channelId: null
+      channelId: null,
+      clientId: null
     });
     const listeners = new Set();
 
@@ -37,6 +39,9 @@
             available: true,
             authorized: Boolean(auth?.token),
             token: typeof auth?.token === "string" ? auth.token : null,
+            helixToken: typeof auth?.helixToken === "string" ? auth.helixToken : null,
+            channelId: typeof auth?.channelId === "string" ? auth.channelId : state.channelId,
+            clientId: typeof auth?.clientId === "string" ? auth.clientId : state.clientId,
             opaqueUserId: typeof auth?.userId === "string" ? auth.userId : null,
             role: typeof auth?.role === "string" ? auth.role : null
           });

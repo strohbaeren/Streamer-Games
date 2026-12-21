@@ -61,7 +61,7 @@
   }
 
   function getCollectibleIdentity(item) {
-    return `${String(item.playerId ?? item.username ?? '').toLowerCase()}::${[...(item.mutations || [])].sort().join('|')}`;
+    return `${String(item.targetUserId ?? item.playerId ?? item.username ?? '').toLowerCase()}::${[...(item.mutations || [])].sort().join('|')}`;
   }
 
   function getBestUniqueCollectibles(collection = []) {
@@ -78,7 +78,7 @@
   function scorePlayer(player) {
     const unique = getBestUniqueCollectibles(player.collection || []);
     return {
-      playerId: player.playerId,
+      playerId: player.twitchUserId || player.playerId,
       username: player.username || '',
       displayName: player.displayName || player.username || player.playerId,
       successfulCatches: Number(player.successfulCatches) || 0,
