@@ -13,6 +13,7 @@ let authenticated = false;
 let subscribed = false;
 let pubsubQueue = [];
 let sendingTimer = null;
+let snapshotTimer = null;
 
 function setStatus(text, kind = "") {
     statusElement.textContent = text;
@@ -94,6 +95,7 @@ function subscribeToCustomEvents(eventMap) {
 }
 
 function requestSnapshot() {
+    if (pubsubQueue.length > 0) return;
     pendingSnapshotId = requestId("catchgame-snapshot");
     sendRequest({
         request: "DoAction",
@@ -131,6 +133,7 @@ function handleLocalMessage(raw) {
         if (message.status === "ok") {
             subscribed = true;
             requestSnapshot();
+            if (!snapshotTimer) snapshotTimer = setInterval(requestSnapshot, 60000);
         } else {
             setStatus("Could not subscribe to Streamer.bot events.", "warning");
         }
@@ -151,7 +154,7 @@ function handleLocalMessage(raw) {
     if (event.source !== "Custom") return;
 
     if (event.type === "CatchGame") {
-        enqueuePubSub({ kind: "catchgame.event", data });
+        enqueuePubSub({ kind: "catchgame.event", data }, true);
         return;
     }
 
@@ -160,15 +163,27 @@ function handleLocalMessage(raw) {
     }
 }
 
-function enqueuePubSub(message) {
-    pubsubQueue.push(message);
+function enqueuePubSub(message, priority = false) {
+    if (priority) pubsubQueue.unshift(message);
+    else pubsubQueue.push(message);
     updateQueueStatus();
     if (!sendingTimer) sendNextPubSub();
 }
 
-function enqueueSnapshot(snapshot) {
-    const json = JSON.stringify(snapshot);
-    const bytes = new TextEncoder().encode(json);
+async function enqueueSnapshot(snapshot) {
+    const jsonBytes = new TextEncoder().encode(JSON.stringify(snapshot));
+    let bytes = jsonBytes;
+    let encoding = "base64";
+    if (typeof CompressionStream !== "undefined") {
+        try {
+            const compressedStream = new Blob([jsonBytes]).stream().pipeThrough(new CompressionStream("gzip"));
+            bytes = new Uint8Array(await new Response(compressedStream).arrayBuffer());
+            encoding = "gzip+base64";
+        } catch (_) {
+            bytes = jsonBytes;
+            encoding = "base64";
+        }
+    }
     let binary = "";
     for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
     const base64 = btoa(binary);
@@ -182,6 +197,7 @@ function enqueueSnapshot(snapshot) {
             snapshotId,
             index,
             total,
+            encoding,
             data: base64.slice(index * chunkSize, (index + 1) * chunkSize)
         });
     }
@@ -263,7 +279,9 @@ function disconnect() {
     subscribed = false;
     pubsubQueue = [];
     if (sendingTimer) clearTimeout(sendingTimer);
+    if (snapshotTimer) clearInterval(snapshotTimer);
     sendingTimer = null;
+    snapshotTimer = null;
     connectButton.disabled = false;
     disconnectButton.disabled = true;
     updateQueueStatus();
