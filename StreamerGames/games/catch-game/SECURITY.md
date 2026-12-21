@@ -29,7 +29,7 @@ The broadcaster opens the Live module in the Twitch Dashboard and connects it to
 
 The password is held only in the live page's memory and is not written to Twitch configuration or viewer messages. Keep the Streamer.bot WebSocket Server bound to localhost. Never expose its port to the internet or LAN.
 
-The live page uses the official `@streamerbot/client` browser library, subscribes to `General.Custom`, requests the `CatchGame - Publish Snapshot` action, and forwards the resulting read-only data through `Twitch.ext.send("broadcast", ...)`. Add `cdn.jsdelivr.net` to the extension's allowed script domains so the official client library can load.
+The live page uses a small locally bundled Streamer.bot WebSocket client, subscribes to `General.Custom`, requests the `CatchGame - Publish Snapshot` action, and forwards the resulting read-only data through `Twitch.ext.send("broadcast", ...)`. The Extension does not load executable code from a third-party CDN.
 
 The live page must remain open and connected while the extension is in use. If it closes, viewers stop receiving new updates until it reconnects and publishes a fresh snapshot.
 
