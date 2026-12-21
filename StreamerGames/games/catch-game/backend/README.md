@@ -40,5 +40,12 @@ but browser cross-origin requests are not granted CORS access.
   The JSON adapter is for one backend process; do not run multiple replicas
   against the same file. Back up the file regularly.
 - Responses are marked `no-store`.
+- The JSON store keeps each Twitch channel's players and recent activity in a
+  separate channel partition. It supports numeric Twitch IDs and opaque viewer IDs.
+- The file must live on a host with a persistent disk. The store is designed for
+  one backend process; do not run multiple replicas against the same JSON file.
+- Back up the data file regularly and keep it outside the public web root.
+- This slice adds the storage foundation only; game actions are wired in the next
+  API implementation slice.
 
 Twitch reference: https://dev.twitch.tv/docs/extensions/building/
