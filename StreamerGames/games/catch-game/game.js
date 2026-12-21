@@ -146,22 +146,18 @@ function displayFeed() {
         const mutationClass = activity.mutation
             ? `mutation-${activity.mutation.toLowerCase().replace(/[^a-z0-9_-]/g, "")}`
             : "";
+        const mutationText = activity.mutation
+            ? `<span class="mutation-label ${mutationClass}">${activity.mutation}</span> `
+            : "";
 
         item.innerHTML = `
             <div class="activity-copy">
                 <div class="activity-main">
                     <strong>${activity.catcher}</strong>
-                    <span>caught</span>
-                    <strong>${activity.target}</strong>
+                    <span>has caught</span>
+                    ${mutationText}<strong>${activity.target}</strong>
                 </div>
-                <p class="activity-meta">
-                    ${
-                        activity.mutation
-                            ? `<span class="mutation-label ${mutationClass}">${activity.mutation} Mutation</span><span class="activity-separator">·</span>`
-                            : ""
-                    }
-                    <span>${rarityText}</span>
-                </p>
+                <p class="activity-meta">${rarityText}</p>
             </div>
             <span class="activity-time">${activity.time}</span>
         `;
