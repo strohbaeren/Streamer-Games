@@ -78,6 +78,6 @@ saveButton.addEventListener("click",()=>{
         return;
     }
     window.Twitch.ext.configuration.set("broadcaster","1",config);
-    status.textContent="Branding saved. It will appear in your Catch Game extension.";
+    status.textContent="Branding saved. Reload the Catch Game panel or component to see the changes.";
     status.classList.remove("error");
 });
