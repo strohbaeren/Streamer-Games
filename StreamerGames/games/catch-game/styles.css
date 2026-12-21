@@ -1493,3 +1493,65 @@ button {
     }
     .screen-heading .coming-tag { justify-self: end; }
 }
+
+
+/* COLLECTION-POINT LEADERBOARD */
+.podium-points {
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.podium-player small {
+    text-align: center;
+}
+
+.leaderboard-header,
+.leader-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(92px, auto) minmax(76px, auto);
+    align-items: center;
+    column-gap: 10px;
+}
+
+.leaderboard-header span:nth-child(2),
+.leaderboard-header span:nth-child(3),
+.leader-points,
+.leader-unique {
+    text-align: right;
+}
+
+.leader-points {
+    color: var(--gold);
+    font-size: 10px;
+}
+
+.leader-unique {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+@media (max-width: 400px) {
+    .leaderboard-header,
+    .leader-row {
+        grid-template-columns: minmax(0, 1fr) minmax(78px, auto) minmax(58px, auto);
+        column-gap: 6px;
+        padding-left: 9px;
+        padding-right: 9px;
+    }
+
+    .leaderboard-header {
+        font-size: 7px;
+        letter-spacing: 0.4px;
+    }
+
+    .leader-name {
+        gap: 6px;
+        font-size: 10px;
+    }
+
+    .leader-points,
+    .leader-unique {
+        font-size: 9px;
+    }
+}
