@@ -75,7 +75,7 @@ function createJsonFileStore(options = {}) {
 
   return Object.freeze({
     async getChannelSnapshot(channelValue) {
-      const channelId = validateId(channelValue, "channel ID");
+      const channelId = validateChannelId(channelValue);
       await pending;
       const store = await readStore();
       const channel = store.channels[channelId] || { players: {}, events: [], updatedAtUtc: null };
@@ -83,17 +83,17 @@ function createJsonFileStore(options = {}) {
     },
 
     async getPlayer(channelValue, playerValue) {
-      const channelId = validateId(channelValue, "channel ID");
-      const playerId = validateId(playerValue, "player ID");
+      const channelId = validateChannelId(channelValue);
+      const playerId = validatePlayerId(playerValue);
       await pending;
       const store = await readStore();
       return clone(store.channels[channelId]?.players?.[playerId] || null);
     },
 
     savePlayer(channelValue, profile) {
-      const channelId = validateId(channelValue, "channel ID");
+      const channelId = validateChannelId(channelValue);
       if (!profile || typeof profile !== "object") throw new TypeError("A player profile is required.");
-      const playerId = validateId(profile.twitchUserId, "player ID");
+      const playerId = validatePlayerId(profile.twitchUserId || profile.opaqueUserId);
       return serialize(async () => {
         const store = await readStore();
         const channel = ensureChannel(store, channelId);
@@ -105,7 +105,7 @@ function createJsonFileStore(options = {}) {
     },
 
     appendEvent(channelValue, event, limit = DEFAULT_EVENT_LIMIT) {
-      const channelId = validateId(channelValue, "channel ID");
+      const channelId = validateChannelId(channelValue);
       if (!event || typeof event !== "object" || Array.isArray(event)) throw new TypeError("A game event is required.");
       const maxEvents = Math.max(1, Math.min(1000, Math.floor(Number(limit) || DEFAULT_EVENT_LIMIT)));
       return serialize(async () => {
@@ -120,7 +120,7 @@ function createJsonFileStore(options = {}) {
     },
 
     async getEvents(channelValue, limit = DEFAULT_EVENT_LIMIT) {
-      const channelId = validateId(channelValue, "channel ID");
+      const channelId = validateChannelId(channelValue);
       const maxEvents = Math.max(1, Math.min(1000, Math.floor(Number(limit) || DEFAULT_EVENT_LIMIT)));
       await pending;
       const store = await readStore();
