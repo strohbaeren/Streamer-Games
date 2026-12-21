@@ -142,7 +142,21 @@ window.addEventListener("catchgame:profile-search", (event) => selectProfile(eve
 
 if (window.Twitch && window.Twitch.ext) {
     window.Twitch.ext.onAuthorized((auth) => {
-        viewerId = String(auth && auth.userId ? auth.userId : "");
+        // auth.userId is normally an opaque Extension ID, not a Twitch user ID.
+        // Use the numeric linked viewer ID when the viewer has shared identity.
+        const viewer = window.Twitch.ext.viewer || {};
+        let linkedId = viewer.id ? String(viewer.id) : "";
+        const role = String((auth && auth.role) || viewer.role || "").toLowerCase();
+
+        // Twitch represents the broadcaster's own identity as "U" + numeric ID.
+        // This special case is safe because the token role is broadcaster.
+        if (!linkedId && role === "broadcaster") {
+            const broadcasterTokenId = String((auth && auth.userId) || "");
+            if (/^U\\d+$/.test(broadcasterTokenId))
+                linkedId = broadcasterTokenId.slice(1);
+        }
+
+        viewerId = linkedId;
         if (!selectedProfileId) selectedProfileId = viewerId;
     });
     window.Twitch.ext.listen("broadcast", onBroadcast);
