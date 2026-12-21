@@ -12,6 +12,7 @@ test("viewer page does not load browser-side game engines or a write API", () =>
     assert.doesNotMatch(html, /CATCH_GAME_API_URL|fetch\(/i);
     assert.doesNotMatch(html, /PlayerOne|NightOwl|StarGazer|DarkMatter/);
     assert.match(html, /Twitch Viewer/);
+    assert.ok(html.indexOf("https://extension-files.twitch.tv/helper/v1/twitch-ext.min.js") < html.indexOf('src="game.js"'));
 });
 
 test("viewer runtime only listens for broadcaster PubSub messages", () => {
@@ -38,6 +39,8 @@ test("local relay is restricted to the broadcaster and only forwards Streamer.bo
     const live = read("live.js");
     assert.match(live, /twitchRole === "broadcaster"/);
     assert.match(live, /new window\.StreamerbotClient/);
+    const liveHtml = read("live.html");
+    assert.ok(liveHtml.indexOf("https://extension-files.twitch.tv/helper/v1/twitch-ext.min.js") < liveHtml.indexOf('src="streamerbot-client.js"'));
     assert.match(live, /client\.on\("General\.Custom"/);
     assert.match(live, /typeof envelope === "string"/);
     assert.match(live, /envelope = JSON\.parse\(envelope\)/);
@@ -47,7 +50,12 @@ test("local relay is restricted to the broadcaster and only forwards Streamer.bo
     assert.match(live, /Twitch\.ext\.send\("broadcast"/);
     assert.match(live, /setTimeout\(sendNextPubSub, 1000\)/);
     assert.match(live, /CompressionStream/);
-    assert.match(read("live.html"), /src="streamerbot-client\\.js"/);
+    assert.match(read("live.html"), /src="streamerbot-client\.js"/);
     assert.equal(existsSync(new URL("streamerbot-client.js", base)), true);
-    assert.doesNotMatch(read("live.html"), /cdn\\.jsdelivr\\.net/);
+    assert.doesNotMatch(read("live.html"), /cdn\.jsdelivr\.net/);
+    const localClient = read("streamerbot-client.js");
+    assert.match(localClient, /_request\("Authenticate"/);
+    assert.match(localClient, /_request\("Subscribe"/);
+    assert.match(localClient, /getActions\(\)/);
+    assert.match(localClient, /doAction\(action\)/);
 });
