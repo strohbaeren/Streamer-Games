@@ -728,6 +728,20 @@ button {
     margin-bottom: 0;
 }
 
+.collection-player-search {
+    margin-bottom: 5px;
+}
+
+.collection-player-status {
+    min-height: 18px;
+    margin: -1px 0 10px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.collection-player-status.error {
+    color: #e47777;
+}
 
 .collection-toolbar {
     display: flex;
