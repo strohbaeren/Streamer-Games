@@ -1860,5 +1860,22 @@ button {
 .mutation-effect.mutation-rainbow { border-color:#e2a7ec; box-shadow:0 0 9px rgba(181,154,255,.8); animation:rainbow-mutation-glow 3s linear infinite; }
 .mutation-effect.mutation-celestial { inset:-5px -2px 3px; border-color:#b4fbff; box-shadow:0 -4px 10px rgba(98,201,230,.9); }
 .mutation-effect.mutation-corrupted { border-color:#ff526b; box-shadow:2px 0 7px rgba(255,38,63,.85),-2px 0 7px rgba(181,43,131,.7); }
+.mutation-effect.mutation-corrupted::before,
+.mutation-effect.mutation-corrupted::after {
+    content:"";
+    position:absolute;
+    left:-4px;
+    right:-4px;
+    height:3px;
+    border-radius:2px;
+    background:rgba(255,82,107,.85);
+    box-shadow:0 0 4px rgba(255,38,63,.9);
+}
+.mutation-effect.mutation-corrupted::before { top:30%; animation:corrupted-glitch 650ms steps(2,end) infinite; }
+.mutation-effect.mutation-corrupted::after { top:66%; background:rgba(181,43,131,.9); animation:corrupted-glitch 480ms steps(2,end) infinite reverse; }
+@keyframes corrupted-glitch {
+    0%,100% { opacity:.45; transform:translateX(2px); }
+    50% { opacity:1; transform:translateX(-3px); }
+}
 .mutation-effect.mutation-just_ { border-color:#ff263f; box-shadow:0 0 11px rgba(255,38,63,.95); }
 @keyframes rainbow-mutation-glow { 0%,100% { filter:hue-rotate(0deg); } 50% { filter:hue-rotate(90deg); } }
