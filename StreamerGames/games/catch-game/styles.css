@@ -1849,7 +1849,7 @@ button {
 .brand-icon-image { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
 
 /* COLLECTION MUTATION COSMETICS
-   The highest mutation themes the card; every mutation keeps its own avatar slot. */
+   Restore the richer concept-art direction while keeping each effect controlled. */
 .collectible-card {
     padding-top: 6px;
     padding-bottom: 6px;
@@ -1857,100 +1857,93 @@ button {
     isolation: isolate;
     overflow: hidden;
 }
-.collectible-card > * {
-    position: relative;
-    z-index: 1;
-}
+.collectible-card > * { position: relative; z-index: 1; }
 .collectible-card::before {
     content: "";
     position: absolute;
-    inset: 5px;
+    inset: 3px;
     z-index: 0;
     border: 1px solid transparent;
-    border-radius: 5px;
+    border-radius: 6px;
     pointer-events: none;
-    opacity: .72;
+    opacity: .9;
 }
 .collectible-card::after {
     position: absolute;
-    top: 5px;
-    right: 8px;
+    top: 6px;
+    right: 9px;
     z-index: 0;
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1;
-    opacity: .82;
+    opacity: .95;
     pointer-events: none;
+    filter: drop-shadow(0 0 5px currentColor);
 }
-.collectible-card[class*="theme-"] .collectible-details {
-    padding-right: 8px;
-}
+.collectible-card[class*="theme-"] .collectible-details { padding-right: 8px; }
 
-/* Restrained card treatments: each theme is recognizable without overpowering the avatar. */
+/* The main mutation gives the whole card a clear identity, not just a faint tint. */
 .collectible-card.theme-golden {
-    border-color: rgba(231,188,103,.58);
-    background: linear-gradient(135deg, rgba(231,188,103,.10), transparent 58%), var(--surface);
+    border-color: rgba(231,188,103,.72);
+    background: linear-gradient(115deg, rgba(231,188,103,.18), rgba(117,78,25,.06) 48%, transparent 78%), var(--surface);
+    box-shadow: inset 0 0 18px rgba(231,188,103,.07);
 }
-.collectible-card.theme-golden::before { border-color: rgba(231,188,103,.34); }
-.collectible-card.theme-golden::after { content: "✦"; color: #e7bc67; }
+.collectible-card.theme-golden::before { border-color: rgba(231,188,103,.48); border-top-color: rgba(255,225,151,.8); }
+.collectible-card.theme-golden::after { content: "✦"; color: #f5d27c; }
 
 .collectible-card.theme-frozen {
-    border-color: rgba(139,211,238,.62);
-    background: linear-gradient(180deg, rgba(139,211,238,.16), transparent 56%), var(--surface);
+    border-color: rgba(139,211,238,.72);
+    background: linear-gradient(145deg, rgba(114,202,235,.19), rgba(32,75,99,.08) 52%, transparent 82%), var(--surface);
+    box-shadow: inset 0 0 20px rgba(139,211,238,.08);
 }
-.collectible-card.theme-frozen::before {
-    border-color: rgba(185,239,255,.38);
-    border-top-width: 2px;
-}
+.collectible-card.theme-frozen::before { border-color: rgba(185,239,255,.48); border-top-width: 2px; border-right-color: rgba(185,239,255,.7); }
 .collectible-card.theme-frozen::after { content: "❄"; color: #b9efff; }
 
 .collectible-card.theme-void {
-    border-color: rgba(181,154,255,.62);
-    background: radial-gradient(ellipse at 100% 0%, rgba(126,78,194,.20), transparent 58%), var(--surface);
+    border-color: rgba(181,154,255,.72);
+    background: radial-gradient(ellipse at 100% 0%, rgba(126,78,194,.28), transparent 65%), linear-gradient(115deg, rgba(72,40,117,.13), transparent 68%), var(--surface);
+    box-shadow: inset 0 0 20px rgba(126,78,194,.09);
 }
-.collectible-card.theme-void::before { border-color: rgba(181,154,255,.38); }
+.collectible-card.theme-void::before { border-color: rgba(181,154,255,.48); border-left-color: rgba(181,154,255,.18); }
 .collectible-card.theme-void::after { content: "◆"; color: #c4a7ff; }
 
 .collectible-card.theme-rainbow {
-    border-color: rgba(226,167,236,.58);
-    background: linear-gradient(115deg, rgba(255,123,156,.07), rgba(139,217,245,.08), rgba(181,154,255,.08)), var(--surface);
+    border-color: rgba(226,167,236,.68);
+    background: linear-gradient(115deg, rgba(255,123,156,.12), rgba(231,188,103,.08), rgba(139,217,245,.12), rgba(181,154,255,.13)), var(--surface);
+    box-shadow: inset 0 0 18px rgba(214,157,235,.07);
 }
 .collectible-card.theme-rainbow::before {
-    border-color: rgba(226,167,236,.34);
-    border-top-color: rgba(255,174,196,.72);
+    border-color: rgba(226,167,236,.42);
+    border-top-color: rgba(255,174,196,.88);
+    border-image: linear-gradient(90deg, #ff9eb5, #f1d27d, #8bd9f5, #b59aff) 1;
 }
-.collectible-card.theme-rainbow::after {
-    content: "✧";
-    color: #e5b4f0;
-}
+.collectible-card.theme-rainbow::after { content: "✧"; color: #e5b4f0; }
 
 .collectible-card.theme-celestial {
-    border-color: rgba(98,201,230,.62);
-    background: radial-gradient(ellipse at 100% 0%, rgba(98,201,230,.16), transparent 55%), var(--surface);
+    border-color: rgba(98,201,230,.72);
+    background: radial-gradient(ellipse at 100% 0%, rgba(98,201,230,.23), transparent 62%), linear-gradient(125deg, rgba(35,113,145,.12), transparent 70%), var(--surface);
+    box-shadow: inset 0 0 20px rgba(98,201,230,.08);
 }
-.collectible-card.theme-celestial::before { border-color: rgba(98,201,230,.38); }
-.collectible-card.theme-celestial::after { content: "✦"; color: #9deafa; }
+.collectible-card.theme-celestial::before { border-color: rgba(98,201,230,.48); border-top-color: rgba(180,247,255,.82); }
+.collectible-card.theme-celestial::after { content: "✦"; color: #a8f1ff; }
 
 .collectible-card.theme-corrupted {
-    border-color: rgba(255,82,107,.64);
-    background: linear-gradient(135deg, rgba(181,43,131,.13), transparent 62%), var(--surface);
+    border-color: rgba(255,82,107,.76);
+    background: linear-gradient(115deg, rgba(181,43,131,.2), rgba(78,13,47,.08) 55%, transparent 82%), var(--surface);
+    box-shadow: inset 0 0 20px rgba(255,48,91,.08);
 }
-.collectible-card.theme-corrupted::before {
-    border-color: rgba(255,82,107,.38);
-    border-style: dashed;
-}
+.collectible-card.theme-corrupted::before { border-color: rgba(255,82,107,.48); border-style: dashed; border-right-style: solid; }
 .collectible-card.theme-corrupted::after { content: "⌁"; color: #ff8297; }
 
 .collectible-card.theme-just_ {
-    border-color: rgba(255,38,63,.72);
-    background: linear-gradient(135deg, rgba(112,12,26,.24), transparent 64%), var(--surface);
+    border-color: rgba(255,38,63,.82);
+    background: linear-gradient(115deg, rgba(112,12,26,.32), rgba(57,8,18,.12) 58%, transparent 86%), var(--surface);
+    box-shadow: inset 0 0 22px rgba(255,38,63,.11);
 }
-.collectible-card.theme-just_::before {
-    border-color: rgba(255,65,82,.46);
-    border-radius: 3px;
-}
+.collectible-card.theme-just_::before { border-color: rgba(255,65,82,.58); border-radius: 3px; border-width: 1px 2px 1px 1px; }
 .collectible-card.theme-just_::after { content: "♜"; color: #ff6678; }
 
-/* Avatar decorations have seven named anchor points; order of mutations never matters. */
+/* Each mutation has its own anchor around the portrait. These are free-floating
+   ornaments: no icon tiles, borders, backgrounds, or rectangular shadows. */
 .collectible-avatar-wrap {
     position: relative;
     isolation: isolate;
@@ -1968,10 +1961,7 @@ button {
     flex: 0 0 54px;
     overflow: hidden;
 }
-.collectible-avatar-wrap .collection-user-avatar {
-    width: 54px;
-    height: 54px;
-}
+.collectible-avatar-wrap .collection-user-avatar { width: 54px; height: 54px; }
 .mutation-effects {
     position: absolute;
     inset: 0;
@@ -1981,85 +1971,91 @@ button {
 }
 .mutation-effect {
     position: absolute;
-    width: 16px;
-    height: 16px;
-    display: grid;
-    place-items: center;
+    display: block;
+    width: auto;
+    height: auto;
+    padding: 0;
     border: 0;
     border-radius: 0;
-    background: transparent;
-    box-shadow: 0 1px 3px rgba(0,0,0,.65);
+    background: none;
+    box-shadow: none;
     color: #fff;
     font-family: Arial, sans-serif;
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 800;
     line-height: 1;
-    text-shadow: 0 1px 3px rgba(0,0,0,.9);
+    text-shadow: 0 1px 3px rgba(0,0,0,.95), 0 0 7px currentColor;
+    filter: drop-shadow(0 0 3px currentColor);
 }
 .mutation-effect::before { display: block; }
+.mutation-effect::after { content: ""; position: absolute; pointer-events: none; }
 
-/* Golden: small four-point charm at the upper-left. */
-.mutation-effect.mutation-golden {
-    top: -1px; left: 0;
-    color: #f4cf78;
-    font-size: 16px;
-}
+/* Golden — warm starburst and a fine sweep of light. */
+.mutation-effect.mutation-golden { top: -2px; left: -1px; color: #f4cf78; font-size: 19px; transform: rotate(-12deg); }
 .mutation-effect.mutation-golden::before { content: "✦"; }
-
-/* Frozen: snowflake at the upper-right. */
-.mutation-effect.mutation-frozen {
-    top: -1px; right: 0;
-    color: #b9efff;
-    font-size: 15px;
+.mutation-effect.mutation-golden::after {
+    width: 21px; height: 9px; left: 1px; top: 8px;
+    border-top: 1px solid rgba(255,222,142,.85); border-radius: 50%;
+    transform: rotate(-38deg);
 }
-.mutation-effect.mutation-frozen::before { content: "❄"; }
 
-/* Void: a violet shard at the left side. */
-.mutation-effect.mutation-void {
-    top: 25px; left: -3px;
-    color: #c4a7ff;
-    font-size: 14px;
+/* Frozen — a crisp snow crystal with two tiny ice splinters. */
+.mutation-effect.mutation-frozen { top: -2px; right: -1px; color: #b9efff; font-size: 18px; }
+.mutation-effect.mutation-frozen::before { content: "❄"; }
+.mutation-effect.mutation-frozen::after {
+    width: 7px; height: 7px; right: -3px; top: 14px;
+    border-top: 1px solid #d8f8ff; border-right: 1px solid #d8f8ff;
+    transform: rotate(20deg);
+}
+
+/* Void — a dark-violet rift shard, deliberately offset from the face. */
+.mutation-effect.mutation-void { top: 25px; left: -5px; color: #c4a7ff; font-size: 17px; transform: rotate(45deg); }
+.mutation-effect.mutation-void::before { content: "◆"; }
+.mutation-effect.mutation-void::after {
+    width: 12px; height: 19px; left: 6px; top: -3px;
+    border-left: 1px solid rgba(196,167,255,.8); border-radius: 50%;
+    transform: rotate(25deg);
+}
+
+/* Rainbow — prismatic diamond with a small spectral flare. */
+.mutation-effect.mutation-rainbow { top: 25px; right: -5px; color: #f2b5e8; font-size: 19px; animation: mutation-rainbow-tint 6s linear infinite; }
+.mutation-effect.mutation-rainbow::before { content: "✧"; }
+.mutation-effect.mutation-rainbow::after {
+    width: 8px; height: 8px; right: 1px; top: 3px;
+    border-top: 1px solid #ff9eb5; border-right: 1px solid #8bd9f5;
     transform: rotate(45deg);
 }
-.mutation-effect.mutation-void::before { content: "◆"; }
 
-/* Rainbow: a prismatic glint at the right side. */
-.mutation-effect.mutation-rainbow {
-    top: 25px; right: -3px;
-    color: #f2b5e8;
-    font-size: 16px;
-    animation: mutation-rainbow-tint 6s linear infinite;
-}
-.mutation-effect.mutation-rainbow::before { content: "✧"; }
-
-/* Celestial: a tiny star above the lower-right quadrant. */
-.mutation-effect.mutation-celestial {
-    right: 8px; bottom: 1px;
-    color: #9deafa;
-    font-size: 15px;
-    animation: mutation-celestial-twinkle 3.8s ease-in-out infinite;
-}
+/* Celestial — luminous star and a delicate orbit arc. */
+.mutation-effect.mutation-celestial { right: 7px; bottom: -1px; color: #9deafa; font-size: 18px; animation: mutation-celestial-twinkle 3.8s ease-in-out infinite; }
 .mutation-effect.mutation-celestial::before { content: "✦"; }
-
-/* Corrupted: a small broken mark at the lower-left. */
-.mutation-effect.mutation-corrupted {
-    left: 0; bottom: 0;
-    color: #ff8297;
-    font-size: 17px;
+.mutation-effect.mutation-celestial::after {
+    width: 19px; height: 9px; left: -5px; top: 5px;
+    border-top: 1px solid rgba(157,234,250,.8); border-radius: 50%;
+    transform: rotate(-35deg);
 }
+
+/* Corrupted — broken red signal mark with a tiny glitch fragment. */
+.mutation-effect.mutation-corrupted { left: -1px; bottom: -1px; color: #ff8297; font-size: 20px; transform: rotate(-16deg); }
 .mutation-effect.mutation-corrupted::before { content: "⌁"; }
-
-/* Just_: the strongest insignia sits centered beneath the portrait. */
-.mutation-effect.mutation-just_ {
-    left: 26px; bottom: -3px;
-    color: #ff6678;
-    font-size: 14px;
+.mutation-effect.mutation-corrupted::after {
+    width: 8px; height: 2px; left: 10px; top: 2px;
+    background: #ff526b; box-shadow: 3px 4px 0 rgba(181,43,131,.9);
+    transform: skewX(-25deg);
 }
+
+/* Just_ — the rare red insignia gets the strongest, but still compact, mark. */
+.mutation-effect.mutation-just_ { left: 25px; bottom: -4px; color: #ff526b; font-size: 17px; }
 .mutation-effect.mutation-just_::before { content: "♜"; }
+.mutation-effect.mutation-just_::after {
+    width: 20px; height: 20px; left: -3px; top: -2px;
+    border: 1px solid rgba(255,82,107,.72); border-radius: 50%;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
 
 @keyframes mutation-rainbow-tint {
-    0%, 100% { filter: hue-rotate(0deg); }
-    50% { filter: hue-rotate(28deg); }
+    0%, 100% { filter: hue-rotate(0deg) drop-shadow(0 0 3px currentColor); }
+    50% { filter: hue-rotate(28deg) drop-shadow(0 0 5px currentColor); }
 }
 @keyframes mutation-celestial-twinkle {
     0%, 100% { opacity: .84; transform: scale(.96); }
