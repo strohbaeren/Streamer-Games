@@ -251,9 +251,24 @@ function displayCollection() {
         const mutations = Array.isArray(item.mutations)
             ? item.mutations
             : (item.mutation ? String(item.mutation).split(/\s+\+\s+/) : []);
-        const mutationClass = mutations.map((name) => "mutation-" + String(name).toLowerCase().replace(/[^a-z0-9_-]/g, "")).join(" ");
+        const mutationKeys = mutations.map((name) =>
+            String(name).toLowerCase().replace(/[^a-z0-9_-]/g, "")
+        );
+        const mutationPriority = {
+            just_: 7,
+            corrupted: 6,
+            celestial: 5,
+            rainbow: 4,
+            void: 3,
+            frozen: 2,
+            golden: 1
+        };
+        const highestMutation = mutationKeys
+            .filter((key) => Object.prototype.hasOwnProperty.call(mutationPriority, key))
+            .sort((a, b) => mutationPriority[b] - mutationPriority[a])[0] || "";
 
-        card.className = `collectible-card ${item.style || ""}`;
+        card.className = "collectible-card";
+        if (highestMutation) card.classList.add("theme-" + highestMutation);
         card.innerHTML = `
             <div class="collectible-avatar-wrap">
                 <div class="collectible-art" aria-label="${mutations.length ? mutations.join(", ") + " mutations" : "No mutation"} avatar preview">${item.icon || "✦"}</div>
@@ -269,10 +284,12 @@ function displayCollection() {
         if (item.profileImageUrl) setAvatarImage(art, item.profileImageUrl, item.icon || "✦", "collection-user-avatar");
 
         const effects = card.querySelector(".mutation-effects");
-        mutations.forEach((name, index) => {
+        mutations.forEach((name) => {
+            const key = String(name).toLowerCase().replace(/[^a-z0-9_-]/g, "");
+            if (!Object.prototype.hasOwnProperty.call(mutationPriority, key)) return;
             const effect = document.createElement("span");
-            effect.className = "mutation-effect mutation-" + String(name).toLowerCase().replace(/[^a-z0-9_-]/g, "");
-            effect.style.setProperty("--effect-index", String(index));
+            effect.className = "mutation-effect mutation-" + key;
+            effect.setAttribute("aria-label", key + " mutation decoration");
             effects.appendChild(effect);
         });
         collectionGrid.appendChild(card);
