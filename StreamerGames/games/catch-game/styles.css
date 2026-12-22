@@ -2107,3 +2107,84 @@ button {
         overflow-y: auto;
     }
 }
+
+
+/* DEFINITIVE FEED SCROLL FIX: constrain the feed viewport and let only
+   the activity window consume the remaining height. */
+@media (min-width: 601px) {
+    html, body {
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+    }
+    .catch-app {
+        height: 100vh;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .topbar, .tabs {
+        flex: 0 0 auto;
+    }
+    .main {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+        height: 0;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        overflow: hidden;
+    }
+    #feed.screen.active {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+        height: 0;
+        overflow: hidden;
+    }
+    #feed .activity-window {
+        display: block;
+        flex: 1 1 0;
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+        height: 0;
+        overflow-x: hidden;
+        overflow-y: scroll;
+        overscroll-behavior-y: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+    #feed .activity-list {
+        display: flex;
+        flex: 0 0 auto;
+        flex-direction: column;
+        min-height: min-content;
+    }
+}
+@media (min-width: 401px) and (max-width: 600px) {
+    #feed .activity-window {
+        display: block;
+        flex: 1 1 0;
+        height: 0;
+        min-height: 0;
+        overflow-y: scroll;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+@media (max-width: 400px) {
+    #feed .activity-window {
+        display: block;
+        flex: 1 1 0;
+        height: 0;
+        min-height: 0;
+        overflow-y: scroll;
+        -webkit-overflow-scrolling: touch;
+    }
+}
