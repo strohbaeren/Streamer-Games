@@ -1,38 +1,28 @@
-
 "use strict";
-
-// =========================================
-// GAME NAVIGATION
-// =========================================
-
-// OPEN A GAME
 
 function openGame(gameId) {
     const game = games.find((item) => item.id === gameId);
-
-    if (!game) {
-        console.error("Game could not be found:", gameId);
+    if (!game || game.disabled) {
+        console.error("Game is unavailable:", gameId);
         return;
     }
 
-    // Hide the library completely.
-    document.getElementById("game-library").hidden = true;
-
-    // Show the game view.
-    document.getElementById("game-view").hidden = false;
-
-    // Load the selected game.
+    const library = document.getElementById("game-library");
+    const gameView = document.getElementById("game-view");
     const gameFrame = document.getElementById("game-frame");
+    if (!library || !gameView || !gameFrame) return;
+
+    gameFrame.title = game.name;
     gameFrame.src = `games/${game.id}/index.html`;
+    library.hidden = true;
+    gameView.hidden = false;
 }
 
-// RETURN TO GAME LIBRARY
-
 function returnToLibrary() {
-    // Unload the current game.
-    document.getElementById("game-frame").src = "about:blank";
-
-    // Return to the library.
-    document.getElementById("game-view").hidden = true;
-    document.getElementById("game-library").hidden = false;
+    const gameFrame = document.getElementById("game-frame");
+    const gameView = document.getElementById("game-view");
+    const library = document.getElementById("game-library");
+    if (gameFrame) gameFrame.src = "about:blank";
+    if (gameView) gameView.hidden = true;
+    if (library) library.hidden = false;
 }
