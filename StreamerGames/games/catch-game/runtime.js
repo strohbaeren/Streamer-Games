@@ -245,11 +245,10 @@ if (window.Twitch && window.Twitch.ext) {
     window.Twitch.ext.configuration?.onChanged(syncBroadcasterBranding);
     syncBroadcasterBranding();
 
-    window.Twitch.ext.onAuthorized((auth) => {
-        // auth.userId is an opaque Extension ID. viewer.id is the numeric Twitch ID
-        // only when the viewer has shared their identity with this Extension.
-        const linkedId = String(window.Twitch?.ext?.viewer?.id || '').trim();
-        const viewerRole = String(window.Twitch?.ext?.viewer?.role || '');
+    window.Twitch.ext.onAuthorized(async (auth) => {
+        const twitchViewer = window.Twitch?.ext?.viewer;
+        const linkedId = String(twitchViewer?.id || '').trim();
+        const viewerRole = String(twitchViewer?.role || '');
         const broadcasterId = String(auth?.channelId || '').trim();
         authorizedChannelId = broadcasterId;
         viewerId = /^\d+$/.test(linkedId)
@@ -257,9 +256,38 @@ if (window.Twitch && window.Twitch.ext) {
             : (viewerRole === 'broadcaster' && /^\d+$/.test(broadcasterId) ? broadcasterId : '');
         if (!selectedProfileId && viewerId) selectedProfileId = viewerId;
 
-        // Restore the last successful snapshot immediately so the feed,
-        // leaderboard and profile are populated while the fresh broadcast arrives.
+        // Load locally cached game data first; fresh PubSub snapshots replace it.
         loadCachedSnapshot(authorizedChannelId);
+
+        // Twitch does not expose a viewer's login/display name in the extension
+        // helper. Resolve it through Helix after the viewer shares their identity.
+        if (viewerId && auth?.helixToken && auth?.clientId) {
+            try {
+                const response = await fetch(
+                    `https://api.twitch.tv/helix/users?id=${encodeURIComponent(viewerId)}`,
+                    {
+                        headers: {
+                            "Client-Id": auth.clientId,
+                            "Authorization": `Extension ${auth.helixToken}`
+                        }
+                    }
+                );
+                if (!response.ok) throw new Error(`Twitch Helix returned HTTP ${response.status}`);
+                const body = await response.json();
+                const helixUser = Array.isArray(body.data) ? body.data[0] : null;
+                if (helixUser) {
+                    window.CatchGameUI?.setViewer({
+                        login: helixUser.login || helixUser.display_name,
+                        profile_image_url: helixUser.profile_image_url
+                    });
+                }
+            } catch (error) {
+                console.warn("Catch Game could not load the linked Twitch viewer name:", error);
+            }
+        } else if (viewerRole === 'broadcaster' && viewerId) {
+            const broadcaster = state.players.find((player) => String(player.twitchUserId || '') === viewerId);
+            if (broadcaster) window.CatchGameUI?.setViewer(broadcaster);
+        }
 
         if (viewerId) {
             const viewerProfile = state.players.find((player) => String(player.twitchUserId || '') === viewerId);
@@ -276,7 +304,8 @@ if (window.Twitch && window.Twitch.ext) {
             }
         }
         console.info('Catch Game Twitch authorization:', {
-            hasLinkedViewerId: !!viewerId
+            hasLinkedViewerId: !!viewerId,
+            identityLinked: !!twitchViewer?.isLinked
         });
     });
     window.Twitch.ext.listen("broadcast", onBroadcast);
