@@ -1,12 +1,14 @@
-name: Build Catch Game Twitch Extension assets
+name: Build Streamer Hub Twitch Extension assets
 
 on:
   workflow_dispatch:
   push:
     branches: ["feat/direct-streamerbot-pubsub", "feat/live-snapshot-and-panel-scrolling"]
     paths:
-      - "StreamerGames/games/catch-game/**"
+      - "StreamerGames/**"
+      - "package.json"
       - ".github/workflows/catch-game-extension-assets.yml"
+      - ".github/workflows/catch-game-tests.yml"
 
 permissions:
   contents: read
@@ -17,31 +19,64 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Verify viewer assets
-        working-directory: StreamerGames/games/catch-game
+
+      - name: Verify Streamer Hub and game assets
         run: |
-          test -f index.html
-          test -f config.html
-          test -f live.html
-          test -f video_component.html
-          test -f game.js
-          test -f runtime.js
-          test -f styles.css
-          grep -q 'extension-files.twitch.tv/helper/v1/twitch-ext.min.js' index.html
-          grep -q 'runtime.js' index.html
-          grep -q 'runtime.js' video_component.html
-          grep -q 'config.js' config.html
-          node --check game.js
-          node --check runtime.js
-          node --check config.js
-          grep -q 'configuration.set("broadcaster"' config.js
-      - name: Create Twitch extension ZIP
-        working-directory: StreamerGames/games/catch-game
-        run: zip -9 -j "$GITHUB_WORKSPACE/CatchGame-Twitch-Extension-Assets.zip" index.html video_component.html config.html live.html config.js config.css game.js runtime.js styles.css
-      - name: Upload extension ZIP
+          test -f StreamerGames/index.html
+          test -f StreamerGames/scripts/app.js
+          test -f StreamerGames/scripts/game-library.js
+          test -f StreamerGames/scripts/navigation.js
+          test -f StreamerGames/styles/styles.css
+          test -f StreamerGames/games/catch-game/index.html
+          test -f StreamerGames/games/catch-game/video_component.html
+          test -f StreamerGames/games/catch-game/config.html
+          test -f StreamerGames/games/catch-game/config.js
+          test -f StreamerGames/games/catch-game/config.css
+          test -f StreamerGames/games/catch-game/game.js
+          test -f StreamerGames/games/catch-game/runtime.js
+          grep -q 'extension-files.twitch.tv/helper/v1/twitch-ext.min.js' StreamerGames/index.html
+          grep -q 'games/catch-game/index.html' StreamerGames/scripts/navigation.js
+          grep -q 'runtime.js' StreamerGames/games/catch-game/index.html
+          node --check StreamerGames/scripts/app.js
+          node --check StreamerGames/scripts/game-library.js
+          node --check StreamerGames/scripts/navigation.js
+          node --check StreamerGames/games/catch-game/game.js
+          node --check StreamerGames/games/catch-game/runtime.js
+          node --check StreamerGames/games/catch-game/config.js
+          grep -q 'configuration.set("broadcaster"' StreamerGames/games/catch-game/config.js
+
+      - name: Run Catch Game display tests
+        run: npm test
+
+      - name: Assemble complete Twitch extension package
+        run: |
+          rm -rf dist
+          mkdir -p dist
+          cp -R StreamerGames/. dist/
+          cp StreamerGames/index.html dist/index.html
+          cp StreamerGames/games/catch-game/video_component.html dist/video_component.html
+          sed -i 's|href="styles.css"|href="games/catch-game/styles.css"|' dist/video_component.html
+          sed -i 's|src="game.js"|src="games/catch-game/game.js"|' dist/video_component.html
+          sed -i 's|src="runtime.js"|src="games/catch-game/runtime.js"|' dist/video_component.html
+          test -f dist/index.html
+          test -f dist/video_component.html
+          test -f dist/scripts/app.js
+          test -f dist/scripts/game-library.js
+          test -f dist/scripts/navigation.js
+          test -f dist/styles/styles.css
+          test -f dist/games/catch-game/index.html
+          test -f dist/games/catch-game/game.js
+          test -f dist/games/catch-game/runtime.js
+          test -f dist/games/catch-game/styles.css
+          grep -q 'games/catch-game/styles.css' dist/video_component.html
+          grep -q 'games/catch-game/runtime.js' dist/video_component.html
+          cd dist
+          zip -9 -r "$GITHUB_WORKSPACE/StreamerHub-Twitch-Extension-Assets.zip" .
+
+      - name: Upload complete extension ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: CatchGame-Twitch-Extension-Assets
-          path: CatchGame-Twitch-Extension-Assets.zip
+          name: StreamerHub-Twitch-Extension-Assets
+          path: StreamerHub-Twitch-Extension-Assets.zip
           if-no-files-found: error
           retention-days: 90
