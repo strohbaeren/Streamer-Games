@@ -39,7 +39,7 @@ test("viewer page receives updates directly from Twitch Extension PubSub", () =>
     assert.match(runtime, /catchgame\.event/);
     assert.match(runtime, /DecompressionStream/);
     assert.equal(existsSync(new URL("live.js", base)), false);
-    assert.equal(existsSync(new URL("live.html", base)), false);
+    assert.equal(existsSync(new URL("live.html", base)), true);
 });
 
 
@@ -57,4 +57,27 @@ test("broadcaster branding settings are included and remain configuration-only",
     assert.match(styles, /mutation-effect\.mutation-celestial/);
     assert.doesNotMatch(read("index.html"), /CHANNEL GAME WORLD/);
     assert.doesNotMatch(read("video_component.html"), /CHANNEL GAME WORLD/);
+});
+
+
+test("activity feed scrolls its fixed window and preserves manual history position", () => {
+    const game = read("game.js");
+    assert.match(game, /activityWindow\.scrollHeight - activityWindow\.scrollTop - activityWindow\.clientHeight <= 48/);
+    assert.match(game, /activityWindow\.scrollTop = wasAtBottom/);
+    assert.doesNotMatch(game, /activityList\.scrollTop = activityList\.scrollHeight/);
+});
+
+
+test("temporary mutation previews only appear in ca11meoskar collection data", () => {
+    const game = read("game.js");
+    const index = read("index.html");
+    const video = read("video_component.html");
+    assert.match(game, /TEMPORARY_PREVIEW_USERNAME = "ca11meoskar"/);
+    assert.match(game, /getTemporaryMutationPreviews\(profile\)/);
+    assert.match(game, /const collection = \[\.\.\.realCollection, \.\.\.previewCollection\]/);
+    for (const mutation of ["Golden", "Frozen", "Void", "Rainbow", "Celestial", "Corrupted", "Just_"]) {
+        assert.match(game, new RegExp('mutations: \\["' + mutation + '"\\]'));
+    }
+    assert.doesNotMatch(index, /mutation-showcase-grid|Mutation visual previews/);
+    assert.doesNotMatch(video, /mutation-showcase-grid|Mutation visual previews/);
 });

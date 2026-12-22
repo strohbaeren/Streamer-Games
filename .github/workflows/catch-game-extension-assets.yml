@@ -3,7 +3,7 @@ name: Build Catch Game Twitch Extension assets
 on:
   workflow_dispatch:
   push:
-    branches: ["feat/direct-streamerbot-pubsub"]
+    branches: ["feat/direct-streamerbot-pubsub", "feat/live-snapshot-and-panel-scrolling"]
     paths:
       - "StreamerGames/games/catch-game/**"
       - ".github/workflows/catch-game-extension-assets.yml"
@@ -22,6 +22,7 @@ jobs:
         run: |
           test -f index.html
           test -f config.html
+          test -f live.html
           test -f video_component.html
           test -f game.js
           test -f runtime.js
@@ -36,7 +37,7 @@ jobs:
           grep -q 'configuration.set("broadcaster"' config.js
       - name: Create Twitch extension ZIP
         working-directory: StreamerGames/games/catch-game
-        run: zip -9 -j "$GITHUB_WORKSPACE/CatchGame-Twitch-Extension-Assets.zip" index.html video_component.html config.html config.js config.css game.js runtime.js styles.css
+        run: zip -9 -j "$GITHUB_WORKSPACE/CatchGame-Twitch-Extension-Assets.zip" index.html video_component.html config.html live.html config.js config.css game.js runtime.js styles.css
       - name: Upload extension ZIP
         uses: actions/upload-artifact@v4
         with:

@@ -57,6 +57,9 @@ function getActivityMutations(activity) {
 }
 
 function displayFeed() {
+    const wasAtBottom = !activityWindow ||
+        activityWindow.scrollHeight - activityWindow.scrollTop - activityWindow.clientHeight <= 48;
+    const previousScrollTop = activityWindow ? activityWindow.scrollTop : 0;
     const mutationsOnly = mutationFilter.checked;
     const hideFailedCatches = failedCatchFilter.checked;
 
@@ -89,6 +92,7 @@ function displayFeed() {
                 <small>Try adjusting your feed filters.</small>
             </div>
         `;
+        if (activityWindow) activityWindow.scrollTop = 0;
         return;
     }
 
@@ -129,8 +133,13 @@ function displayFeed() {
         activityList.appendChild(item);
     });
 
-    // Keep the newest chat messages in view, like Twitch chat.
-    activityList.scrollTop = activityList.scrollHeight;
+    // Follow new messages only while the viewer is already at the bottom.
+    // If they scroll upward to read history, preserve their position.
+    if (activityWindow) {
+        activityWindow.scrollTop = wasAtBottom
+            ? activityWindow.scrollHeight
+            : previousScrollTop;
+    }
 }
 
 mutationFilter.addEventListener("change", displayFeed);
@@ -161,6 +170,37 @@ catchForm.addEventListener("submit", (event) => {
 // =========================================
 // COLLECTION
 // =========================================
+
+// Temporary visual-only collection samples. These never enter Streamer.bot data.
+const TEMPORARY_PREVIEW_USERNAME = "ca11meoskar";
+const TEMPORARY_MUTATION_PREVIEWS = [
+    { displayName: "Golden Preview", mutations: ["Golden"], odds: 667 },
+    { displayName: "Frozen Preview", mutations: ["Frozen"], odds: 1250 },
+    { displayName: "Void Preview", mutations: ["Void"], odds: 2000 },
+    { displayName: "Rainbow Preview", mutations: ["Rainbow"], odds: 3333 },
+    { displayName: "Celestial Preview", mutations: ["Celestial"], odds: 6667 },
+    { displayName: "Corrupted Preview", mutations: ["Corrupted"], odds: 10000 },
+    { displayName: "Just_ Preview", mutations: ["Just_"], odds: 200000 },
+    { displayName: "Golden + Frozen", mutations: ["Golden", "Frozen"], odds: 8333 },
+    { displayName: "Void + Rainbow", mutations: ["Void", "Rainbow"], odds: 66667 },
+    { displayName: "Celestial + Corrupted", mutations: ["Celestial", "Corrupted"], odds: 666667 },
+    { displayName: "Corrupted + Just_", mutations: ["Corrupted", "Just_"], odds: 20000000 },
+    { displayName: "All Mutations Preview", mutations: ["Golden", "Frozen", "Void", "Rainbow", "Celestial", "Corrupted", "Just_"], odds: 1000000000 }
+];
+
+function getTemporaryMutationPreviews(profile) {
+    const username = String(profile?.username || "").replace(/^@/, "").toLowerCase();
+    if (username !== TEMPORARY_PREVIEW_USERNAME) return [];
+    return TEMPORARY_MUTATION_PREVIEWS.map((item) => ({
+        displayName: item.displayName,
+        username: TEMPORARY_PREVIEW_USERNAME,
+        profileImageUrl: profile?.profileImageUrl || "",
+        baseOddsDenominator: 100,
+        combinedOddsDenominator: item.odds,
+        baseRarityTier: "Preview",
+        mutations: item.mutations
+    }));
+}
 
 const collectionGrid = document.getElementById("collection-grid");
 const collectionSearch = document.getElementById("collection-search");
@@ -211,9 +251,24 @@ function displayCollection() {
         const mutations = Array.isArray(item.mutations)
             ? item.mutations
             : (item.mutation ? String(item.mutation).split(/\s+\+\s+/) : []);
-        const mutationClass = mutations.map((name) => "mutation-" + String(name).toLowerCase().replace(/[^a-z0-9_-]/g, "")).join(" ");
+        const mutationKeys = mutations.map((name) =>
+            String(name).toLowerCase().replace(/[^a-z0-9_-]/g, "")
+        );
+        const mutationPriority = {
+            just_: 7,
+            corrupted: 6,
+            celestial: 5,
+            rainbow: 4,
+            void: 3,
+            frozen: 2,
+            golden: 1
+        };
+        const highestMutation = mutationKeys
+            .filter((key) => Object.prototype.hasOwnProperty.call(mutationPriority, key))
+            .sort((a, b) => mutationPriority[b] - mutationPriority[a])[0] || "";
 
-        card.className = `collectible-card ${item.style || ""}`;
+        card.className = "collectible-card";
+        if (highestMutation) card.classList.add("theme-" + highestMutation);
         card.innerHTML = `
             <div class="collectible-avatar-wrap">
                 <div class="collectible-art" aria-label="${mutations.length ? mutations.join(", ") + " mutations" : "No mutation"} avatar preview">${item.icon || "✦"}</div>
@@ -229,10 +284,12 @@ function displayCollection() {
         if (item.profileImageUrl) setAvatarImage(art, item.profileImageUrl, item.icon || "✦", "collection-user-avatar");
 
         const effects = card.querySelector(".mutation-effects");
-        mutations.forEach((name, index) => {
+        mutations.forEach((name) => {
+            const key = String(name).toLowerCase().replace(/[^a-z0-9_-]/g, "");
+            if (!Object.prototype.hasOwnProperty.call(mutationPriority, key)) return;
             const effect = document.createElement("span");
-            effect.className = "mutation-effect mutation-" + String(name).toLowerCase().replace(/[^a-z0-9_-]/g, "");
-            effect.style.setProperty("--effect-index", String(index));
+            effect.className = "mutation-effect mutation-" + key;
+            effect.setAttribute("aria-label", key + " mutation decoration");
             effects.appendChild(effect);
         });
         collectionGrid.appendChild(card);
@@ -437,7 +494,9 @@ window.CatchGameUI = {
         displayFeed();
     },
     setCollection(profile) {
-        const collection = Array.isArray(profile?.collection) ? profile.collection : [];
+        const realCollection = Array.isArray(profile?.collection) ? profile.collection : [];
+        const previewCollection = getTemporaryMutationPreviews(profile);
+        const collection = [...realCollection, ...previewCollection];
         collectibles.splice(0, collectibles.length, ...collection.map((item) => {
             const mutations = Array.isArray(item.mutations) ? item.mutations : [];
             return {
@@ -468,7 +527,7 @@ window.CatchGameUI = {
         const summary = document.querySelector("#collections .collection-summary");
         if (summary) {
             summary.innerHTML = `
-                <div><span>COLLECTED</span><strong>${Number(profile?.collectionCount || collection.length)}</strong></div>
+                <div><span>COLLECTED</span><strong>${Number(profile?.collectionCount || realCollection.length) + previewCollection.length}</strong></div>
                 <div><span>UNIQUE PLAYERS</span><strong>${Number(profile?.uniquePlayersCount || 0)}</strong></div>
                 <div><span>RAREST CATCH</span><strong>${Number(profile?.rarestCatchDenominator || 0) > 0 ? "1 / " + Number(profile.rarestCatchDenominator).toLocaleString() : "—"}</strong></div>
             `;

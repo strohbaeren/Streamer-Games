@@ -187,6 +187,17 @@ function selectCollectionProfile(query) {
         String(player.username || "").toLowerCase() === normalized ||
         String(player.displayName || "").toLowerCase() === normalized
     );
+    if (!match && normalized === "ca11meoskar") {
+        // Temporary front-end-only preview profile. This lets the owner inspect
+        // mutation visuals even when their account is not in the published snapshot.
+        selectedCollectionProfileId = "temporary-preview-ca11meoskar";
+        window.CatchGameUI?.setCollection({
+            username: "ca11meoskar",
+            displayName: "ca11meoskar",
+            collection: []
+        });
+        return;
+    }
     if (!match) {
         selectedCollectionProfileId = "";
         window.CatchGameUI?.setCollection(null);
