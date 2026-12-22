@@ -502,10 +502,12 @@ window.CatchGameUI = {
         }
     },
     setViewer(user) {
+        // A missing game profile must not erase a Twitch identity already resolved via Helix.
+        if (!user) return;
         const username = document.getElementById("viewer-username");
         const avatar = document.querySelector(".viewer-avatar");
         const login = user?.login || user?.username || "";
-        if (username) username.textContent = login ? "@" + login : "Twitch Viewer";
+        if (username && login) username.textContent = "@" + login;
         setAvatarImage(avatar, user?.profile_image_url || user?.profileImageUrl || "", login ? login.slice(0, 1).toUpperCase() : "?");
     },
     renderProfile(profile) {
