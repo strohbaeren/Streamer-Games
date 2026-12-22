@@ -35,7 +35,7 @@ jobs:
           test -f StreamerGames/games/catch-game/game.js
           test -f StreamerGames/games/catch-game/runtime.js
           grep -q 'extension-files.twitch.tv/helper/v1/twitch-ext.min.js' StreamerGames/index.html
-          grep -q 'games/catch-game/index.html' StreamerGames/scripts/navigation.js
+          grep -q 'games/\${game.id}/index.html' StreamerGames/scripts/navigation.js
           grep -q 'runtime.js' StreamerGames/games/catch-game/index.html
           node --check StreamerGames/scripts/app.js
           node --check StreamerGames/scripts/game-library.js
