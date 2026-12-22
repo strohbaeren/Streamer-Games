@@ -15,6 +15,36 @@ const liveEvents = [];
 let viewerId = "";
 let selectedProfileId = "";
 let selectedCollectionProfileId = "";
+let authorizedChannelId = "";
+
+function snapshotCacheKey(channelId) {
+    return "catchgame.snapshot.v1." + String(channelId || "");
+}
+
+function saveCachedSnapshot(snapshot) {
+    if (!authorizedChannelId || !snapshot) return;
+    try {
+        localStorage.setItem(snapshotCacheKey(authorizedChannelId), JSON.stringify(snapshot));
+    } catch (error) {
+        // Storage may be unavailable or full in an embedded Twitch viewer.
+        console.warn("Catch Game could not cache the latest snapshot:", error);
+    }
+}
+
+function loadCachedSnapshot(channelId) {
+    if (!channelId) return;
+    try {
+        const cached = localStorage.getItem(snapshotCacheKey(channelId));
+        if (!cached) return;
+        const snapshot = JSON.parse(cached);
+        if (snapshot && snapshot.type === "snapshot" && snapshot.version === 1) {
+            console.info("Catch Game loading its last saved snapshot while live data refreshes.");
+            applySnapshot(snapshot);
+        }
+    } catch (error) {
+        console.warn("Catch Game cached snapshot could not be loaded:", error);
+    }
+}
 
 function parseMessage(message) {
     if (typeof message === "string") {
@@ -56,6 +86,7 @@ function applySnapshot(snapshot) {
     state.leaderboard = Array.isArray(snapshot.leaderboard) ? snapshot.leaderboard : [];
     state.events = Array.isArray(snapshot.events) ? snapshot.events : [];
     state.publicConfig = snapshot.publicConfig || null;
+    saveCachedSnapshot(snapshot);
 
     renderActivities();
     window.CatchGameUI?.renderPublicConfig(state.publicConfig);
@@ -220,10 +251,16 @@ if (window.Twitch && window.Twitch.ext) {
         const linkedId = String(window.Twitch?.ext?.viewer?.id || '').trim();
         const viewerRole = String(window.Twitch?.ext?.viewer?.role || '');
         const broadcasterId = String(auth?.channelId || '').trim();
+        authorizedChannelId = broadcasterId;
         viewerId = /^\d+$/.test(linkedId)
             ? linkedId
             : (viewerRole === 'broadcaster' && /^\d+$/.test(broadcasterId) ? broadcasterId : '');
         if (!selectedProfileId && viewerId) selectedProfileId = viewerId;
+
+        // Restore the last successful snapshot immediately so the feed,
+        // leaderboard and profile are populated while the fresh broadcast arrives.
+        loadCachedSnapshot(authorizedChannelId);
+
         if (viewerId) {
             const viewerProfile = state.players.find((player) => String(player.twitchUserId || '') === viewerId);
             if (viewerProfile) {
