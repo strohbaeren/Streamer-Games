@@ -58,3 +58,24 @@ test("broadcaster branding settings are included and remain configuration-only",
     assert.doesNotMatch(read("index.html"), /CHANNEL GAME WORLD/);
     assert.doesNotMatch(read("video_component.html"), /CHANNEL GAME WORLD/);
 });
+
+
+test("activity feed scrolls its fixed window and preserves manual history position", () => {
+    const game = read("game.js");
+    assert.match(game, /activityWindow\.scrollHeight - activityWindow\.scrollTop - activityWindow\.clientHeight <= 48/);
+    assert.match(game, /activityWindow\.scrollTop = wasAtBottom/);
+    assert.doesNotMatch(game, /activityList\.scrollTop = activityList\.scrollHeight/);
+});
+
+test("mutation showcase contains every mutation and demo combinations without touching real collections", () => {
+    const game = read("game.js");
+    const index = read("index.html");
+    const video = read("video_component.html");
+    assert.match(index, /id="mutation-showcase-grid"/);
+    assert.match(video, /id="mutation-showcase-grid"/);
+    for (const mutation of ["Golden", "Frozen", "Void", "Rainbow", "Celestial", "Corrupted", "Just_"]) {
+        assert.match(game, new RegExp('name: "' + mutation + '"'));
+    }
+    assert.match(game, /All mutations/);
+    assert.match(game, /Visual demo · not a real catch/);
+});
