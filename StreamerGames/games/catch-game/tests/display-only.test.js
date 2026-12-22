@@ -39,7 +39,7 @@ test("viewer page receives updates directly from Twitch Extension PubSub", () =>
     assert.match(runtime, /catchgame\.event/);
     assert.match(runtime, /DecompressionStream/);
     assert.equal(existsSync(new URL("live.js", base)), false);
-    assert.equal(existsSync(new URL("live.html", base)), false);
+    assert.equal(existsSync(new URL("live.html", base)), true);
 });
 
 
