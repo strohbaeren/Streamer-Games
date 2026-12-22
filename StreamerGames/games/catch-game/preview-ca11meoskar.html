@@ -1,0 +1,2932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111318">
+    <title>Catch Game</title>
+    <style>
+:root {
+    --background: #111318;
+    --surface: #191c23;
+    --surface-raised: #20242d;
+    --surface-hover: #282d38;
+    --border: #2c303a;
+
+    --text: #f0f1f5;
+    --muted: #9298a6;
+    --accent: #9b8afb;
+    --accent-soft: rgba(155, 138, 251, 0.12);
+
+    --green: #55c997;
+    --gold: #e7bc67;
+    --blue: #76a9ee;
+    --purple: #b59aff;
+    --red: #e47f88;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-width: 280px;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button {
+    color: inherit;
+}
+
+.catch-app {
+    width: 100%;
+    min-height: 100vh;
+}
+
+/* HEADER */
+
+.topbar {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 64px;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.brand, .viewer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.brand-icon {
+    width: 35px;
+    height: 35px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.brand-name {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.channel-name {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.viewer {
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.viewer-avatar, .large-avatar, .podium-avatar {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #343449;
+    color: #d7d0ff;
+    font-weight: 700;
+}
+
+.viewer-avatar {
+    width: 29px;
+    height: 29px;
+}
+
+.online-dot {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 auto;
+    display: inline-block;
+    border-radius: 50%;
+    background: var(--green);
+}
+
+/* NAVIGATION */
+
+.tabs {
+    display: flex;
+    align-items: stretch;
+    gap: 3px;
+    padding: 0 15px;
+    overflow-x: auto;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.tab {
+    min-height: 51px;
+    padding: 0 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    white-space: nowrap;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 150ms, background 150ms;
+}
+
+.tab span {
+    font-size: 15px;
+}
+
+.tab:hover {
+    color: var(--text);
+    background: rgba(255,255,255,0.025);
+}
+
+.tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+}
+
+/* GENERAL SCREEN */
+
+.main {
+    width: 100%;
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 24px 22px 30px;
+}
+
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: block;
+}
+
+.screen-heading {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.eyebrow {
+    margin-bottom: 7px;
+    color: var(--accent);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.screen-heading h1 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: -0.7px;
+}
+
+.screen-heading p {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.live-indicator, .coming-tag, .season-tag {
+    padding: 7px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+}
+
+.live-indicator {
+    color: var(--green);
+    border-color: rgba(85,201,151,0.25);
+}
+
+/* FEED FILTERS */
+
+.filter-panel, .progress-card, .rates-card,
+.leaderboard-info, .profile-card, .collection-summary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.filter-panel {
+    padding: 15px;
+}
+
+.filter-title, .filter-bottom > span {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.filter-controls {
+    margin-top: 13px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.toggle-control, .rarity-filter {
+    min-height: 47px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.toggle-control strong, .rarity-filter strong {
+    display: block;
+    font-size: 11px;
+}
+
+.toggle-control small, .rarity-filter small {
+    display: block;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.toggle-control input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.switch {
+    width: 34px;
+    height: 19px;
+    flex: 0 0 auto;
+    position: relative;
+    border-radius: 20px;
+    background: #3a3e49;
+    cursor: pointer;
+    transition: background 150ms;
+}
+
+.switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 150ms;
+}
+
+.toggle-control input:checked + .switch {
+    background: #7564d6;
+}
+
+.toggle-control input:checked + .switch::after {
+    transform: translateX(15px);
+}
+
+.rarity-input {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.rarity-input input {
+    width: 83px;
+    min-width: 0;
+    padding: 8px;
+    color: var(--text);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    outline: none;
+}
+
+.rarity-input input:focus, .profile-search:focus-within {
+    border-color: var(--accent);
+}
+
+.filter-bottom {
+    margin-top: 13px;
+    padding-top: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-top: 1px solid var(--border);
+}
+
+.filter-buttons {
+    display: flex;
+    gap: 5px;
+}
+
+.filter-button {
+    padding: 7px 11px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.filter-button.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: rgba(155,138,251,0.2);
+}
+
+/* ACTIVITY FEED */
+
+.feed-heading, .content-heading {
+    margin: 22px 0 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.feed-heading strong, .content-heading h2 {
+    margin: 0;
+    font-size: 13px;
+}
+
+.feed-heading > span, .content-heading > span {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+}
+
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.activity-item {
+    padding: 11px 13px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+}
+
+.activity-copy { min-width: 0; flex: 1; line-height: 1.5; }
+.activity-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px; font-size: 11px; }
+.activity-main strong { color: var(--text); font-size: 11px; }
+.activity-main > span { color: var(--muted); font-size: 10px; }
+.activity-meta { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+.activity-time { flex: 0 0 auto; color: var(--muted); font-size: 9px; }
+.activity-main .mutation-label {
+    display: inline-block;
+    font-size: inherit;
+    font-weight: 800;
+    line-height: 1.2;
+    color: transparent;
+    background-color: transparent;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.activity-main .rarity-tier {
+    color: var(--text);
+    font-size: inherit;
+    font-weight: 800;
+    background: none;
+    background-image: none;
+    -webkit-text-fill-color: var(--text);
+}
+
+.mutation-golden { background-image: linear-gradient(110deg, #a87527 0%, #f5d77e 48%, #c18a32 100%); }
+.mutation-frozen { background-image: linear-gradient(110deg, #4c9fc8 0%, #d9f7ff 52%, #78cce9 100%); }
+.mutation-void { background-image: linear-gradient(110deg, #7042b8 0%, #d0b8ff 52%, #8255d6 100%); }
+.mutation-rainbow { background-image: linear-gradient(90deg, #ff7b9c, #e7bc67, #8bd9f5, #b59aff); }
+.mutation-celestial { background-image: linear-gradient(110deg, #268da8 0%, #b4fbff 50%, #62c9e6 100%); }
+.mutation-corrupted { background-image: linear-gradient(100deg, #74152f 0%, #ff526b 42%, #b52b83 72%, #35102f 100%); }
+.mutation-just_ { background-image: linear-gradient(100deg, #080808 0%, #3a090d 38%, #ff263f 78%, #ff7180 100%); }
+
+.empty-state {
+    min-height: 120px;
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+}
+
+.empty-state > span {
+    color: var(--muted);
+    font-size: 24px;
+}
+
+.empty-state small {
+    color: var(--muted);
+}
+
+/* COMMAND INPUT */
+
+.command-area {
+    position: sticky;
+    bottom: 0;
+    margin-top: 15px;
+    padding: 13px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    box-shadow: 0 -8px 25px rgba(0,0,0,0.15);
+}
+
+.command-description {
+    margin-bottom: 9px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.command-symbol {
+    color: var(--accent);
+    font-size: 15px;
+}
+
+.command-form {
+    display: flex;
+    gap: 7px;
+}
+
+.command-form input, .profile-search input {
+    width: 100%;
+    min-width: 0;
+    padding: 11px;
+    outline: none;
+    color: var(--text);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+.command-form input:focus {
+    border-color: var(--accent);
+}
+
+.command-form button, .primary-button {
+    padding: 0 16px;
+    white-space: nowrap;
+    border: 0;
+    border-radius: 6px;
+    background: #7766d7;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.command-form button:hover, .primary-button:not(:disabled):hover {
+    background: #8978eb;
+}
+
+.command-note {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 9px;
+}
+
+/* PROFILE */
+
+.profile-search {
+    margin-bottom: 13px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--muted);
+}
+
+.profile-search input {
+    padding: 11px 0;
+    border: 0;
+    background: transparent;
+}
+
+.profile-banner {
+    height: 66px;
+    background: #29263c;
+    border-bottom: 1px solid var(--border);
+}
+
+.profile-main {
+    padding: 0 17px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.large-avatar {
+    width: 54px;
+    height: 54px;
+    margin-top: -24px;
+    border: 3px solid var(--surface);
+    font-size: 22px;
+}
+
+.profile-identity {
+    padding-top: 8px;
+    flex: 1;
+}
+
+.profile-identity h2 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.rank-label {
+    display: inline-block;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 8px;
+    letter-spacing: 1px;
+}
+
+.profile-status {
+    color: var(--green);
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.profile-stats {
+    padding: 13px 15px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+    gap: 10px;
+    border-top: 1px solid var(--border);
+}
+
+.stat span, .collection-summary span {
+    display: block;
+    color: var(--muted);
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.stat strong {
+    display: block;
+    margin-top: 7px;
+    font-size: 17px;
+}
+
+.accent-text {
+    color: var(--accent);
+}
+
+.progress-card {
+    padding: 15px;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 11px;
+}
+
+.progress-info span, .progress-card small {
+    color: var(--muted);
+}
+
+.progress-track {
+    height: 7px;
+    margin: 12px 0 9px;
+    overflow: hidden;
+    background: #343844;
+    border-radius: 10px;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+}
+
+.progress-card small {
+    font-size: 10px;
+}
+
+.trait-summary {
+    padding: 13px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.trait-symbol {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    background: var(--accent-soft);
+    border-radius: 8px;
+    color: var(--accent);
+    font-size: 21px;
+}
+
+.trait-summary > div:nth-child(2) {
+    flex: 1;
+}
+
+.trait-summary strong, .trait-summary span {
+    display: block;
+}
+
+.trait-summary strong {
+    font-size: 12px;
+}
+
+.trait-summary > div:nth-child(2) span {
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.tier-tag {
+    padding: 5px 7px;
+    border-radius: 4px;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.tier-tag.mythic {
+    background: rgba(181,154,255,0.13);
+    color: var(--purple);
+}
+
+/* COLLECTION */
+
+.collection-toolbar .profile-search {
+    margin-bottom: 0;
+}
+
+.collection-player-search {
+    margin-bottom: 5px;
+}
+
+.collection-player-status {
+    min-height: 18px;
+    margin: -1px 0 10px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.collection-player-status.error {
+    color: #e47777;
+}
+
+.collection-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.collection-toolbar .profile-search {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.collection-toolbar select {
+    flex: 0 0 130px;
+    width: 130px;
+    max-width: 130px;
+    min-height: 38px;
+    padding: 0 9px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+}
+
+.collection-summary {
+    margin-bottom: 16px;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.collection-summary strong {
+    display: block;
+    margin-top: 7px;
+    font-size: 17px;
+}
+
+.collection-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(4, 80px);
+    gap: 10px;
+    align-content: start;
+}
+
+.collectible-card {
+    min-width: 0;
+    padding: 12px 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.collectible-art {
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+    display: grid;
+    place-items: center;
+    background: var(--surface-raised);
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    font-size: 21px;
+    overflow: hidden;
+}
+
+.collectible-details {
+    min-width: 0;
+    flex: 1;
+}
+
+.collectible-card strong {
+    display: block;
+    overflow: hidden;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.collectible-card small {
+    display: block;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.collectible-card .rarity {
+    margin-top: 8px;
+    color: var(--accent);
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.collectible-card.golden {
+    border-color: rgba(231,188,103,0.35);
+}
+
+.collectible-card.golden .rarity {
+    color: var(--gold);
+}
+
+.collectible-card.void {
+    border-color: rgba(181,154,255,0.35);
+}
+
+.collectible-card.void .rarity {
+    color: var(--purple);
+}
+
+/* COLLECTION PAGINATION */
+
+.collection-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 2px 0;
+}
+
+.collection-page-button {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.collection-page-button:hover:not(:disabled),
+.collection-page-button.active {
+    color: var(--text);
+    background: var(--accent-soft);
+    border-color: var(--accent);
+}
+
+.collection-page-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.collection-page-status {
+    margin-left: 5px;
+    color: var(--muted);
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+/* LEADERBOARD */
+
+.leaderboard-info {
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.leaderboard-info span {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.leaderboard-info strong {
+    font-size: 12px;
+}
+
+.season-tag {
+    color: var(--accent);
+}
+
+.podium {
+    min-height: 190px;
+    margin: 20px 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 9px;
+}
+
+.podium-player {
+    width: 31%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.podium-avatar {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 4px;
+    font-size: 17px;
+}
+
+.first .podium-avatar {
+    width: 51px;
+    height: 51px;
+    border: 2px solid var(--gold);
+}
+
+.podium-place {
+    color: var(--gold);
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.podium-player strong {
+    font-size: 11px;
+}
+
+.podium-player small {
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.podium-block {
+    width: 100%;
+    height: 54px;
+    margin-top: 5px;
+    display: grid;
+    place-items: center;
+    background: #272b35;
+    color: var(--muted);
+    border-radius: 5px 5px 0 0;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.first .podium-block {
+    height: 82px;
+    background: #39344f;
+    color: var(--gold);
+}
+
+.second .podium-block {
+    height: 64px;
+}
+
+.leaderboard-list {
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.leaderboard-header, .leader-row {
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.leaderboard-header {
+    color: var(--muted);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.leader-row {
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+}
+
+.leader-name {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.leader-name b {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.rank-tag {
+    min-width: 26px;
+    padding: 5px;
+    text-align: center;
+    border-radius: 4px;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.a-rank {
+    color: var(--gold);
+    background: rgba(231,188,103,0.12);
+}
+
+.b-rank {
+    color: var(--blue);
+    background: rgba(118,169,238,0.12);
+}
+
+.c-rank {
+    color: var(--green);
+    background: rgba(85,201,151,0.12);
+}
+
+.leaderboard-note {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 9px;
+    text-align: center;
+}
+
+/* BATTLE */
+
+.battle-feature {
+    min-height: 245px;
+    padding: 25px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.battle-emblem {
+    width: 65px;
+    height: 65px;
+    margin-bottom: 17px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 30px;
+}
+
+.battle-feature h2 {
+    margin: 0;
+    font-size: 19px;
+}
+
+.battle-feature p {
+    max-width: 300px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.primary-button {
+    min-height: 36px;
+}
+
+.primary-button:disabled {
+    background: #393d48;
+    color: #858b98;
+    cursor: not-allowed;
+}
+
+.battle-feature .primary-button {
+    margin-top: 9px;
+}
+
+.battle-feature + .content-heading {
+    margin-top: 24px;
+}
+
+/* TRAITS */
+
+.active-trait-card, .roll-card {
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.active-trait-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.active-trait-top > span:first-child {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.active-trait-content {
+    margin-top: 17px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.trait-symbol.large {
+    width: 53px;
+    height: 53px;
+    font-size: 29px;
+}
+
+.active-trait-content h2 {
+    margin: 0;
+    font-size: 19px;
+}
+
+.active-trait-content p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.trait-description {
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    color: var(--purple);
+    font-size: 11px;
+}
+
+.roll-card {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 12px;
+}
+
+.roll-card h2 {
+    margin: 0;
+    font-size: 15px;
+}
+
+.roll-card p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.roll-card .primary-button {
+    min-height: 39px;
+}
+
+.roll-message {
+    grid-column: 1 / -1;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.rates-card {
+    padding: 4px 14px;
+}
+
+.rate-row {
+    min-height: 41px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border-bottom: 1px solid var(--border);
+}
+
+.rate-row:last-child {
+    border-bottom: 0;
+}
+
+.rate-row strong {
+    flex: 1;
+    font-size: 11px;
+}
+
+.rate-row > span:last-child {
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.tier-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.tier-dot.common { background: #a0a4ad; }
+.tier-dot.uncommon { background: #65c58e; }
+.tier-dot.rare { background: #6da8e9; }
+.tier-dot.epic { background: #a889ef; }
+.tier-dot.legendary { background: #e8b95d; }
+.tier-dot.mythic { background: #d28bea; }
+
+.rate-disclaimer {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+    .collection-grid {
+        grid-template-rows: repeat(6, 80px);
+    }
+
+    .topbar {
+        padding: 0 13px;
+    }
+
+    .tabs {
+        padding: 0 7px;
+    }
+
+    .tab {
+        min-height: 47px;
+        padding: 0 10px;
+        font-size: 10px;
+    }
+
+    .main {
+        padding: 19px 13px 22px;
+    }
+
+    .screen-heading h1 {
+        font-size: 21px;
+    }
+
+    .filter-controls {
+        grid-template-columns: 1fr;
+        gap: 11px;
+    }
+
+    .profile-stats {
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: 16px;
+    }
+
+    .collection-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .collection-toolbar {
+        flex-wrap: wrap;
+    }
+
+    .collection-toolbar {
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .collection-toolbar select {
+        min-height: 37px;
+        flex: 0 0 124px;
+        width: 124px;
+    }
+}
+
+@media (max-width: 350px) {
+    .viewer > span:not(.online-dot) {
+        display: none;
+    }
+
+    .filter-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .roll-card {
+        grid-template-columns: 1fr;
+    }
+
+    .roll-card .primary-button {
+        width: 100%;
+    }
+
+    .collection-summary strong {
+        font-size: 14px;
+    }
+}
+
+/* =========================================
+   TWITCH PANEL COMPACT LAYOUT
+========================================= */
+
+@media (max-width: 400px) {
+    html, body {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .catch-app {
+        height: 100vh;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .topbar {
+        min-height: 49px;
+        padding: 0 10px;
+        flex-shrink: 0;
+    }
+
+    .brand-icon {
+        width: 29px;
+        height: 29px;
+        font-size: 16px;
+    }
+
+    .brand-name {
+        font-size: 11px;
+    }
+
+    .channel-name {
+        font-size: 8px;
+    }
+
+    .tabs {
+        flex-shrink: 0;
+        padding: 0 5px;
+    }
+
+    .tab {
+        min-height: 42px;
+        padding: 0 9px;
+        gap: 5px;
+        font-size: 10px;
+    }
+
+    .tab span {
+        font-size: 13px;
+    }
+
+    .main {
+        flex: 1;
+        min-height: 0;
+        padding: 15px 11px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .screen-heading {
+        margin-bottom: 14px;
+    }
+
+    .screen-heading h1 {
+        font-size: 19px;
+    }
+
+    .screen-heading p {
+        font-size: 10px;
+    }
+
+    .filter-panel,
+    .profile-card,
+    .progress-card,
+    .active-trait-card,
+    .roll-card {
+        border-radius: 7px;
+    }
+
+    .filter-panel {
+        padding: 11px;
+    }
+
+    .filter-controls {
+        gap: 8px;
+    }
+
+    .filter-bottom {
+        margin-top: 9px;
+        padding-top: 9px;
+    }
+
+    .activity-item {
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .activity-icon {
+        width: 27px;
+        height: 27px;
+    }
+
+    .activity-copy strong {
+        font-size: 10px;
+    }
+
+    .command-area {
+        position: static;
+        margin-top: 12px;
+        padding: 10px;
+    }
+
+    .command-form input {
+        padding: 9px;
+        font-size: 11px;
+    }
+
+    .command-form button {
+        padding: 0 11px;
+        font-size: 10px;
+    }
+
+    .content-heading {
+        margin-top: 17px;
+    }
+
+    .collection-grid {
+        gap: 7px;
+    }
+
+    .collectible-card {
+        padding: 9px 7px;
+    }
+
+    .collectible-art {
+        height: 52px;
+    }
+
+    .profile-stats {
+        padding: 11px;
+    }
+
+    .leaderboard-info,
+    .active-trait-card,
+    .roll-card {
+        padding: 12px;
+    }
+}
+
+/* EXIT GAME BUTTON */
+
+.exit-game-button {
+    padding: 7px 10px;
+    margin-left: auto;
+    margin-right: 12px;
+
+    background: transparent;
+    color: var(--muted);
+
+    border: 1px solid var(--border);
+    border-radius: 6px;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.exit-game-button:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+}
+
+/* COMPACT VIDEO-COMPONENT CATCH FEED */
+@media (min-width: 601px) {
+    html, body { height: 100%; overflow: hidden; }
+    .catch-app {
+        height: 100vh; min-height: 0; display: flex;
+        flex-direction: column; overflow: hidden;
+    }
+    .topbar, .tabs { flex-shrink: 0; }
+    .main {
+        flex: 1; min-height: 0; padding: 12px 22px; overflow: hidden;
+    }
+    #feed.screen.active {
+        height: 100%; min-height: 0; display: flex; flex-direction: column;
+    }
+    .feed-heading-row {
+        flex: 0 0 auto; min-height: 42px; margin-bottom: 9px;
+        display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center; column-gap: 20px;
+    }
+    .feed-heading-title .eyebrow { margin-bottom: 3px; font-size: 8px; }
+    .feed-heading-title h1 { margin: 0; font-size: 19px; letter-spacing: -0.5px; }
+    .feed-heading-row > p {
+        margin: 0; color: var(--muted); font-size: 10px; line-height: 1.4;
+    }
+    .feed-heading-row .live-indicator { padding: 4px 8px; font-size: 8px; }
+    #feed .filter-panel { flex: 0 0 auto; padding: 8px 11px; border-radius: 7px; }
+    #feed .filter-title { font-size: 8px; }
+    #feed .filter-controls { margin-top: 5px; gap: 14px; }
+    #feed .toggle-control, #feed .rarity-filter { min-height: 32px; }
+    #feed .toggle-control strong, #feed .rarity-filter strong { font-size: 10px; }
+    #feed .toggle-control small, #feed .rarity-filter small { margin-top: 2px; font-size: 9px; }
+    #feed .switch { width: 30px; height: 17px; }
+    #feed .switch::after { width: 11px; height: 11px; }
+    #feed .toggle-control input:checked + .switch::after { transform: translateX(13px); }
+    #feed .rarity-input input { width: 70px; padding: 5px 7px; }
+    #feed .feed-heading { flex: 0 0 auto; margin: 9px 0 6px; }
+    #feed .feed-heading strong { font-size: 11px; }
+    #feed .activity-list {
+        flex: 1 1 auto; min-height: 0; overflow: hidden; gap: 5px;
+    }
+    #feed .activity-item {
+        flex: 1 1 0; min-height: 0; padding: 6px 10px; align-items: center; gap: 9px;
+    }
+    #feed .activity-icon { width: 27px; height: 27px; font-size: 14px; }
+    #feed .activity-copy { font-size: 11px; line-height: 1.25; }
+    #feed .activity-copy p { margin: 2px 0 0; font-size: 9px; }
+    #feed .activity-time { font-size: 8px; }
+    #feed .command-area {
+        flex: 0 0 auto; position: static; margin-top: 8px; padding: 8px 10px;
+        border-radius: 7px; box-shadow: none;
+    }
+    #feed .command-description { margin-bottom: 5px; font-size: 9px; }
+    #feed .command-form input { padding: 8px 10px; font-size: 11px; }
+    #feed .command-form button { padding: 0 13px; }
+    #feed .command-note { margin-top: 5px; font-size: 8px; }
+}
+
+
+/* INLINE HEADINGS FOR ALL CATCH GAME PANELS */
+@media (min-width: 401px) {
+    .screen-heading {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: 14px;
+    }
+
+    .screen-heading-title { min-width: 0; }
+    .screen-heading .eyebrow { margin-bottom: 3px; }
+    .screen-heading h1 { margin: 0; }
+    .screen-heading p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.4;
+    }
+    .screen-heading .coming-tag { justify-self: end; }
+}
+
+
+/* COLLECTION-POINT LEADERBOARD */
+.podium-points {
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.podium-player small {
+    text-align: center;
+}
+
+.leaderboard-header,
+.leader-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(92px, auto) minmax(76px, auto);
+    align-items: center;
+    column-gap: 10px;
+}
+
+.leaderboard-header span:nth-child(2),
+.leaderboard-header span:nth-child(3),
+.leader-points,
+.leader-unique {
+    text-align: right;
+}
+
+.leader-points {
+    color: var(--gold);
+    font-size: 10px;
+}
+
+.leader-unique {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+@media (max-width: 400px) {
+    .leaderboard-header,
+    .leader-row {
+        grid-template-columns: minmax(0, 1fr) minmax(78px, auto) minmax(58px, auto);
+        column-gap: 6px;
+        padding-left: 9px;
+        padding-right: 9px;
+    }
+
+    .leaderboard-header {
+        font-size: 7px;
+        letter-spacing: 0.4px;
+    }
+
+    .leader-name {
+        gap: 6px;
+        font-size: 10px;
+    }
+
+    .leader-points,
+    .leader-unique {
+        font-size: 9px;
+    }
+}
+
+
+/* COLLAPSIBLE FEED FILTERS */
+#feed .filter-menu { flex: 0 0 auto; margin-bottom: 7px; }
+#feed .filter-menu-trigger { min-height: 29px; padding: 5px 10px; display: flex; align-items: center; justify-content: space-between; color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 7px; font-size: 10px; font-weight: 700; cursor: pointer; list-style: none; }
+#feed .filter-menu-trigger::-webkit-details-marker { display: none; }
+#feed .filter-menu[open] .filter-menu-trigger { margin-bottom: 6px; color: var(--text); border-color: var(--accent); }
+#feed .filter-menu-indicator { transition: transform .15s ease; }
+#feed .filter-menu[open] .filter-menu-indicator { transform: rotate(180deg); }
+#feed .filter-menu .filter-panel { margin: 0; }
+#feed .failed-filter-control { grid-column: 1 / -1; }
+#feed .failed-activity .activity-main { color: var(--muted); }
+#feed .failed-activity .activity-meta { color: #e47777; }
+.current-player-rank { margin-top: 5px; border-top: 2px solid var(--accent) !important; background: var(--accent-soft); }
+.current-player-rank .leader-name b, .leaderboard-rank-stat strong { color: var(--accent); }
+.current-player-rank .leader-name small { margin-left: 2px; color: var(--accent); font-size: 7px; font-weight: 800; letter-spacing: .5px; }
+@media (min-width: 601px) {
+ #feed .filter-menu-trigger { min-height: 26px; padding: 4px 9px; }
+ #feed .filter-menu[open] .filter-panel { padding: 7px 10px; }
+ #feed .activity-list { gap: 7px; }
+ #feed .activity-item { padding-top: 8px; padding-bottom: 8px; }
+}
+
+/* FIXED, CHAT-LIKE RECENT ACTIVITY WINDOW */
+#feed .activity-window {
+    flex: 1 1 0;
+    min-height: 150px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    background: #101218;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px;
+}
+#feed .activity-list {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+}
+#feed .activity-item {
+    flex: 0 0 auto;
+}
+#feed .feed-heading {
+    flex: 0 0 auto;
+}
+#feed .command-area {
+    flex: 0 0 auto;
+}
+@media (min-width: 401px) and (max-width: 600px) {
+    html, body { height: 100%; overflow: hidden; }
+    .catch-app {
+        height: 100vh;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .topbar, .tabs { flex-shrink: 0; }
+    .main {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+    #feed.screen.active {
+        height: 100%;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+    #feed .activity-window { min-height: 0; }
+}
+@media (max-width: 400px) {
+    #feed .activity-window { min-height: 90px; }
+    #feed .activity-list { flex: 0 0 auto; }
+    #feed .activity-item { flex: 0 0 auto; }
+}
+
+
+/* TEMPORARILY DISABLED BATTLE TAB */
+.tab:disabled,
+.tab[aria-disabled="true"] {
+    color: var(--muted);
+    opacity: 0.38;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* TRAITS IS THE ONE PANEL ALLOWED TO GROW AND SCROLL */
+@media (min-width: 401px) {
+    .main:has(#traits.active) {
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+    }
+    #traits.screen.active {
+        display: block;
+        height: auto;
+        min-height: 0;
+    }
+}
+@media (max-width: 400px) {
+    .main:has(#traits.active) {
+        overflow-y: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+    }
+    #traits.screen.active {
+        display: block;
+        height: auto;
+        min-height: 0;
+    }
+}
+
+
+/* UNIVERSAL VIEWPORT-SAFE NAVIGATION AND PANEL SCROLLING */
+.tabs {
+    flex: 0 0 auto;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+}
+.tabs::-webkit-scrollbar {
+    display: block;
+    height: 4px;
+}
+.tabs::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 4px;
+}
+.tab {
+    flex: 0 0 auto;
+}
+.main {
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+}
+.screen.active:not(#feed) {
+    display: block;
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+}
+#feed.screen.active {
+    min-height: 0;
+}
+
+
+/* TWITCH PROFILE PHOTOS */
+.viewer-avatar,
+.large-avatar,
+.podium-avatar {
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+}
+.twitch-avatar-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+}
+.collection-user-avatar {
+    display: block;
+    width: 58px;
+    height: 58px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+.collectible-art:has(.collection-user-avatar) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+.viewer { cursor: pointer; }
+
+
+/* BROADCASTER BRANDING */
+.topbar-banner { position:absolute; inset:0; z-index:-2; display:none; width:100%; height:100%; object-fit:cover; object-position:center; }
+.topbar.has-banner .topbar-banner { display:block; }
+.topbar.has-banner::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(15,16,24,.94),rgba(15,16,24,.72) 55%,rgba(15,16,24,.5)); }
+.topbar > :not(.topbar-banner) { position:relative; z-index:1; }
+.brand-icon-image { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
+
+/* COLLECTION MUTATION EFFECTS: each mutation receives its own independent ring. */
+.collectible-avatar-wrap { position:relative; width:62px; height:62px; flex:0 0 62px; display:grid; place-items:center; }
+.collectible-avatar-wrap .collectible-art { position:relative; z-index:1; width:54px; height:54px; flex:0 0 54px; }
+.collectible-avatar-wrap .collection-user-avatar { width:54px; height:54px; }
+.mutation-effects { position:absolute; inset:0; z-index:2; pointer-events:none; }
+.mutation-effect { position:absolute; inset:calc(var(--effect-index,0) * -3px); box-sizing:border-box; border:2px solid transparent; border-radius:50%; background-image:none; }
+.mutation-effect.mutation-golden { border-color:#f5d77e; box-shadow:0 0 7px rgba(245,215,126,.75); }
+.mutation-effect.mutation-frozen { border-color:#b9efff; box-shadow:0 0 8px rgba(120,204,233,.8); }
+.mutation-effect.mutation-void { border-color:#a987ed; box-shadow:0 0 8px rgba(130,85,214,.8); }
+.mutation-effect.mutation-rainbow { border-color:#e2a7ec; box-shadow:0 0 9px rgba(181,154,255,.8); animation:rainbow-mutation-glow 3s linear infinite; }
+.mutation-effect.mutation-celestial { inset:-5px -2px 3px; border-color:#b4fbff; box-shadow:0 -4px 10px rgba(98,201,230,.9); }
+.mutation-effect.mutation-corrupted { border-color:#ff526b; box-shadow:2px 0 7px rgba(255,38,63,.85),-2px 0 7px rgba(181,43,131,.7); }
+.mutation-effect.mutation-corrupted::before,
+.mutation-effect.mutation-corrupted::after {
+    content:"";
+    position:absolute;
+    left:-4px;
+    right:-4px;
+    height:3px;
+    border-radius:2px;
+    background:rgba(255,82,107,.85);
+    box-shadow:0 0 4px rgba(255,38,63,.9);
+}
+.mutation-effect.mutation-corrupted::before { top:30%; animation:corrupted-glitch 650ms steps(2,end) infinite; }
+.mutation-effect.mutation-corrupted::after { top:66%; background:rgba(181,43,131,.9); animation:corrupted-glitch 480ms steps(2,end) infinite reverse; }
+@keyframes corrupted-glitch {
+    0%,100% { opacity:.45; transform:translateX(2px); }
+    50% { opacity:1; transform:translateX(-3px); }
+}
+.mutation-effect.mutation-just_ { border-color:#ff263f; box-shadow:0 0 11px rgba(255,38,63,.95); }
+@keyframes rainbow-mutation-glow { 0%,100% { filter:hue-rotate(0deg); } 50% { filter:hue-rotate(90deg); } }
+
+
+
+</style>
+</head>
+<body>
+    <div class="catch-app">
+
+        <header class="topbar">
+            <img class="topbar-banner" alt="" aria-hidden="true">
+            <div class="brand">
+                <div class="brand-icon">C</div>
+                <div>
+                    <div class="brand-name">CATCH GAME</div>
+                </div>
+            </div>
+
+            <div class="viewer" title="Click to share your Twitch identity">
+                <div class="viewer-avatar">?</div>
+                <span id="viewer-username">Twitch Viewer</span>
+                <span class="online-dot"></span>
+            </div>
+        </header>
+
+        <nav class="tabs" aria-label="Catch Game navigation">
+            <button class="tab active" data-tab="feed">
+                <span>◉</span> Feed
+            </button>
+            <button class="tab" data-tab="profiles">
+                <span>♙</span> Profiles
+            </button>
+            <button class="tab" data-tab="collections">
+                <span>▦</span> Collections
+            </button>
+            <button class="tab" data-tab="leaderboard">
+                <span>♛</span> Leaderboard
+            </button>
+            <button class="tab" data-tab="battle" disabled aria-disabled="true" title="Battle is temporarily unavailable">
+                <span>⚔</span> Battle
+            </button>
+            <button class="tab" data-tab="traits">
+                <span>✧</span> Traits
+            </button>
+        </nav>
+
+        <main class="main">
+
+            <!-- FEED -->
+            <section class="screen active" id="feed">
+
+<details class="filter-menu" id="feed-filter-menu"><summary class="filter-menu-trigger"><span>Feed filters</span><span class="filter-menu-indicator">▾</span></summary><div class="filter-panel">
+                    <div class="filter-title">FEED FILTERS</div>
+
+                    <div class="filter-controls">
+                        <label class="toggle-control">
+                            <span>
+                                <strong>Mutations only</strong>
+                                <small>Only show catches with mutations</small>
+                            </span>
+                            <input type="checkbox" id="mutation-filter">
+                            <span class="switch"></span>
+                        </label>
+
+                        <label class="rarity-filter">
+                            <span>
+                                <strong>Minimum rarity</strong>
+                                <small>Hide catches below this rarity</small>
+                            </span>
+                            <span class="rarity-input">
+                                <span>1 /</span>
+                                <input type="number" id="rarity-filter"
+                                    min="1" value="1">
+                            </span>
+                        </label>
+                        <label class="toggle-control failed-filter-control">
+                            <span><strong>Hide failed catches</strong><small>Remove failed attempts from the feed</small></span>
+                            <input type="checkbox" id="failed-catch-filter">
+                            <span class="switch"></span>
+                        </label>
+                    </div>
+                </div>
+
+                </details>
+
+                <div class="feed-heading">
+                    <strong>Recent activity</strong>
+                    <span id="feed-count">6 EVENTS</span>
+                </div>
+
+                <div class="activity-window" aria-label="Recent activity messages"><div class="activity-list" id="activity-list"></div></div>
+
+                <div class="command-area">
+                    <div class="command-description">
+                        <span class="command-symbol">⌘</span>
+                        <span>Catch commands run through Twitch chat</span>
+                    </div>
+                    <form id="catch-form" class="command-form">
+                        <input id="catch-input" type="text"
+                            placeholder="!catch @username"
+                            autocomplete="off">
+                        <button type="submit">How to catch <span>➤</span></button>
+                    </form>
+                    <div class="command-note" id="command-note">
+                        Type !catch @username in Twitch chat. Streamer.bot handles the real catch.
+                    </div>
+                </div>
+            </section>
+
+            <!-- PROFILES -->
+            <section class="screen" id="profiles">
+
+<div class="profile-search">
+                    <span>⌕</span>
+                    <input type="text" id="profile-search"
+                        placeholder="Search for a player...">
+                </div>
+
+                <div class="profile-card">
+                    <div class="profile-banner"></div>
+                    <div class="profile-main">
+                        <div class="large-avatar">?</div>
+                        <div class="profile-identity">
+                            <h2>No profile selected</h2>
+                            <span class="rank-label">NO PROFILE</span>
+                        </div>
+                        <span class="profile-status">● PUBLIC PROFILE</span>
+                    </div>
+
+                    <div class="profile-stats">
+                        <div class="stat">
+                            <span>LEVEL</span>
+                            <strong>—</strong>
+                        </div>
+                        <div class="stat">
+                            <span>SUCCESSFUL CATCHES</span>
+                            <strong>—</strong>
+                        </div>
+                        <div class="stat">
+                            <span>COLLECTED</span>
+                            <strong>—</strong>
+                        </div>
+                        <div class="stat">
+                            <span>MUTATION LUCK</span>
+                            <strong class="accent-text">—</strong>
+                        </div><div class="stat leaderboard-rank-stat"><span>LEADERBOARD RANK</span><strong>—</strong></div>
+                    </div>
+                </div>
+
+                <div class="content-heading">
+                    <h2>Progression</h2>
+                    <span>LEVEL —</span>
+                </div>
+
+                <div class="progress-card">
+                    <div class="progress-info">
+                        <strong>Next level</strong>
+                        <span>Waiting for profile data</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width:0%"></div>
+                    </div>
+                    <small>Search for a player or connect your Twitch account.</small>
+                </div>
+
+                <div class="content-heading">
+                    <h2>Active trait</h2>
+                    <span>YOUR CURRENT TRAIT</span>
+                </div>
+
+                <div class="trait-summary">
+                    <div class="trait-symbol">✧</div>
+                    <div>
+                        <strong>No active trait</strong>
+                        <span>Connect Streamer.bot to see active traits.</span>
+                    </div>
+                    <span class="tier-tag">NONE</span>
+                </div>
+            </section>
+
+            <!-- COLLECTIONS -->
+            <section class="screen" id="collections">
+
+                <div class="profile-search collection-player-search">
+                    <span>⌕</span>
+                    <input type="text" placeholder="Search a Twitch username (e.g. streamelements)..."
+                        id="collection-player-search" autocomplete="off">
+                </div>
+                <div class="collection-player-status" id="collection-player-status">
+                    Search for a player to view their collection.
+                </div>
+
+                <div class="collection-toolbar">
+                    <div class="profile-search">
+                        <span>⌕</span>
+                        <input type="text" placeholder="Filter this collection..."
+                            id="collection-search">
+                    </div>
+                    <select id="collection-sort">
+                        <option value="rarest">Rarest first</option>
+                        <option value="common">Most common first</option>
+                        <option value="name">Name</option>
+                    </select>
+                </div>
+
+                <div class="collection-summary">
+                    <div>
+                        <span>COLLECTED</span>
+                        <strong>0</strong>
+                    </div>
+                    <div>
+                        <span>UNIQUE PLAYERS</span>
+                        <strong>0</strong>
+                    </div>
+                    <div>
+                        <span>RAREST CATCH</span>
+                        <strong>—</strong>
+                    </div>
+                </div>
+
+                <div class="collection-grid" id="collection-grid"></div>
+
+                <nav class="collection-pagination" id="collection-pagination" aria-label="Collection pages"></nav>
+            </section>
+
+            <!-- LEADERBOARD -->
+            <section class="screen" id="leaderboard">
+                <div class="leaderboard-info">
+                    <p>Collection points add the combined rarity of each unique collectible across a player's collection.</p>
+                    <span class="season-tag">ALL TIME</span>
+                </div>
+
+                <div class="podium">
+                    <div class="podium-player second">
+                        <div class="podium-avatar">—</div>
+                        <span class="podium-place">2ND</span>
+                        <strong>Waiting</strong>
+                        <span class="podium-points">—</span>
+                        <small>No data yet</small>
+                        <div class="podium-block">02</div>
+                    </div>
+                    <div class="podium-player first">
+                        <div class="podium-avatar">—</div>
+                        <span class="podium-place">1ST</span>
+                        <strong>Waiting</strong>
+                        <span class="podium-points">—</span>
+                        <small>No data yet</small>
+                        <div class="podium-block">01</div>
+                    </div>
+                    <div class="podium-player third">
+                        <div class="podium-avatar">—</div>
+                        <span class="podium-place">3RD</span>
+                        <strong>Waiting</strong>
+                        <span class="podium-points">—</span>
+                        <small>No data yet</small>
+                        <div class="podium-block">03</div>
+                    </div>
+                </div>
+
+                <div class="leaderboard-list">
+                    <div class="leaderboard-header">
+                        <span>PLAYER</span>
+                        <span>COLLECTION POINTS</span>
+                        <span>UNIQUE PEOPLE</span>
+                    </div>
+                    <p class="empty-state">Waiting for Streamer.bot leaderboard data.</p>
+                </div>
+                <div class="leaderboard-note">
+                    Collection points are based on each player's unique collection.
+                </div>
+            </section>
+
+            <!-- BATTLE -->
+            <section class="screen" id="battle">
+
+<div class="battle-feature">
+                    <div class="battle-emblem">⚔</div>
+                    <div class="eyebrow">THE ARENA</div>
+                    <h2>Choose your opponent.</h2>
+                    <p>Battle features and rules will be configured for this channel.</p>
+                    <button class="primary-button" disabled>Battle system coming soon</button>
+                </div>
+
+                <div class="content-heading">
+                    <h2>Battle activity</h2>
+                    <span>RECENT MATCHES</span>
+                </div>
+                <div class="empty-state">
+                    <span>⚔</span>
+                    <strong>No battles yet</strong>
+                    <small>Battle results will appear here.</small>
+                </div>
+            </section>
+
+            <!-- TRAITS -->
+            <section class="screen" id="traits">
+
+<div class="active-trait-card">
+                    <div class="active-trait-top">
+                        <span>YOUR ACTIVE TRAIT</span>
+                        <span class="tier-tag">NONE</span>
+                    </div>
+                    <div class="active-trait-content">
+                        <div class="trait-symbol large">✧</div>
+                        <div>
+                            <h2>No active trait</h2>
+                            <p>Select a player to view their active trait.</p>
+                        </div>
+                    </div>
+                    <div class="trait-description">
+                        No active trait selected.
+                    </div>
+                </div>
+
+                <div class="roll-card">
+                    <div>
+                        <div class="eyebrow">DAILY TRAIT ROLL</div>
+                        <h2>Discover a new trait</h2>
+                        <p>You can roll for a new trait once per day.</p>
+                    </div>
+                    <button id="roll-trait" class="primary-button">
+                        ✧ How to roll
+                    </button>
+                    <div id="roll-message" class="roll-message">
+                        Use !trait in Twitch chat. Streamer.bot handles the daily roll.
+                    </div>
+                </div>
+
+                <div class="content-heading">
+                    <h2>Trait rates</h2>
+                    <span>BASE PROBABILITIES</span>
+                </div>
+                <div class="rates-card" id="trait-rates"></div>
+
+                <div class="content-heading">
+                    <h2>Mutation rates</h2>
+                    <span>YOUR CHANCES</span>
+                </div>
+                <div class="rates-card" id="mutation-rates"></div>
+                <div class="rate-disclaimer">
+                    These base rates are published by Streamer.bot. Trait effects and mutation luck are calculated there too.
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+"use strict";
+
+// =========================================
+// CATCH GAME - VISUAL PROTOTYPE
+// =========================================
+
+// SAMPLE ACTIVITY
+
+const activities = [];
+
+// SAMPLE COLLECTION
+
+const collectibles = [];
+
+// =========================================
+// TAB NAVIGATION
+// =========================================
+
+const tabs = document.querySelectorAll(".tab");
+const screens = document.querySelectorAll(".screen");
+
+tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+        const selectedTab = tab.dataset.tab;
+
+        tabs.forEach((item) => item.classList.remove("active"));
+        screens.forEach((screen) => screen.classList.remove("active"));
+
+        tab.classList.add("active");
+
+        const selectedScreen = document.getElementById(selectedTab);
+
+        if (selectedScreen) {
+            selectedScreen.classList.add("active");
+        }
+    });
+});
+
+// =========================================
+// FEED
+// =========================================
+
+const activityList = document.getElementById("activity-list");
+const activityWindow = document.querySelector("#feed .activity-window");
+const mutationFilter = document.getElementById("mutation-filter");
+const rarityFilter = document.getElementById("rarity-filter");
+const failedCatchFilter = document.getElementById("failed-catch-filter");
+
+function getActivityMutations(activity) {
+    // New activity records use an array so every mutation can be shown.
+    // Older records with a single "mutation" field remain supported.
+    if (Array.isArray(activity.mutations)) {
+        return activity.mutations;
+    }
+
+    return activity.mutation ? [activity.mutation] : [];
+}
+
+function displayFeed() {
+    const wasAtBottom = !activityWindow ||
+        activityWindow.scrollHeight - activityWindow.scrollTop - activityWindow.clientHeight <= 48;
+    const previousScrollTop = activityWindow ? activityWindow.scrollTop : 0;
+    const mutationsOnly = mutationFilter.checked;
+    const hideFailedCatches = failedCatchFilter.checked;
+
+    const minimumRarity = Math.max(
+        1,
+        Number(rarityFilter.value) || 1
+    );
+
+    const visibleActivities = activities.filter((activity) => {
+        if (activity.type === "failed") return !hideFailedCatches;
+        if (mutationsOnly && getActivityMutations(activity).length === 0) {
+            return false;
+        }
+
+        if (activity.rarity < minimumRarity) {
+            return false;
+        }return true;
+    });
+
+    activityList.innerHTML = "";
+
+    document.getElementById("feed-count").textContent =
+        `${visibleActivities.length} EVENTS`;
+
+    if (visibleActivities.length === 0) {
+        activityList.innerHTML = `
+            <div class="empty-state">
+                <span>⌕</span>
+                <strong>No activity found</strong>
+                <small>Try adjusting your feed filters.</small>
+            </div>
+        `;
+        if (activityWindow) activityWindow.scrollTop = 0;
+        return;
+    }
+
+    visibleActivities.forEach((activity) => {
+        const item = document.createElement("div");
+
+        item.className = `activity-item${activity.type === "failed" ? " failed-activity" : ""}`;
+
+        if (activity.type === "failed") {
+            item.innerHTML = `<div class="activity-copy"><div class="activity-main"><strong>${activity.catcher}</strong><span> failed to catch </span><strong>${activity.target}</strong></div><p class="activity-meta"><span>FAILED CATCH</span></p></div><span class="activity-time">${activity.time}</span>`;
+            activityList.appendChild(item);
+            return;
+        }
+        const rarityText = `1 / ${activity.rarity.toLocaleString()}`;
+        const mutations = getActivityMutations(activity);
+        const mutationText = mutations.map((mutation) => {
+            const mutationClass = `mutation-${mutation.toLowerCase().replace(/[^a-z0-9_-]/g, "")}`;
+            return `<span class="mutation-label ${mutationClass}">${mutation}</span>`;
+        }).join('<span class="activity-separator"> + </span>');
+        const tierText = activity.tier
+            ? `<span class="rarity-tier">${activity.tier}</span>`
+            : "";
+
+        item.innerHTML = `
+            <div class="activity-copy">
+                <div class="activity-main">
+                    <strong>${activity.catcher}</strong>
+                    <span>has caught</span>
+                    ${mutations.length ? `${mutationText} ` : ""}
+                    ${tierText ? `${tierText} ` : ""}
+                    <strong>${activity.target}</strong>
+                </div>
+                <p class="activity-meta"><span>${rarityText}</span></p>
+            </div>
+            <span class="activity-time">${activity.time}</span>
+        `;
+
+        activityList.appendChild(item);
+    });
+
+    // Follow new messages only while the viewer is already at the bottom.
+    // If they scroll upward to read history, preserve their position.
+    if (activityWindow) {
+        activityWindow.scrollTop = wasAtBottom
+            ? activityWindow.scrollHeight
+            : previousScrollTop;
+    }
+}
+
+mutationFilter.addEventListener("change", displayFeed);
+failedCatchFilter.addEventListener("change", displayFeed);
+rarityFilter.addEventListener("input", displayFeed);
+
+// =========================================
+// COMMAND INPUT - VISUAL DEMO ONLY
+// =========================================
+
+const catchForm = document.getElementById("catch-form");
+const catchInput = document.getElementById("catch-input");
+
+catchForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const command = catchInput.value.trim();
+    if (!command) return;
+    if (!command.toLowerCase().startsWith("!catch ")) {
+        catchInput.setCustomValidity("Enter !catch followed by a Twitch username.");
+        catchInput.reportValidity();
+        catchInput.setCustomValidity("");
+        return;
+    }
+    document.getElementById("command-note").textContent =
+        "Now paste that command into Twitch chat. Streamer.bot processes the real catch.";
+});
+
+// =========================================
+// COLLECTION
+// =========================================
+
+// Temporary visual-only collection samples. These never enter Streamer.bot data.
+const TEMPORARY_PREVIEW_USERNAME = "ca11meoskar";
+const TEMPORARY_MUTATION_PREVIEWS = [
+    { displayName: "Golden Preview", mutations: ["Golden"], odds: 667 },
+    { displayName: "Frozen Preview", mutations: ["Frozen"], odds: 1250 },
+    { displayName: "Void Preview", mutations: ["Void"], odds: 2000 },
+    { displayName: "Rainbow Preview", mutations: ["Rainbow"], odds: 3333 },
+    { displayName: "Celestial Preview", mutations: ["Celestial"], odds: 6667 },
+    { displayName: "Corrupted Preview", mutations: ["Corrupted"], odds: 10000 },
+    { displayName: "Just_ Preview", mutations: ["Just_"], odds: 200000 },
+    { displayName: "Golden + Frozen", mutations: ["Golden", "Frozen"], odds: 8333 },
+    { displayName: "Void + Rainbow", mutations: ["Void", "Rainbow"], odds: 66667 },
+    { displayName: "Celestial + Corrupted", mutations: ["Celestial", "Corrupted"], odds: 666667 },
+    { displayName: "Corrupted + Just_", mutations: ["Corrupted", "Just_"], odds: 20000000 },
+    { displayName: "All Mutations Preview", mutations: ["Golden", "Frozen", "Void", "Rainbow", "Celestial", "Corrupted", "Just_"], odds: 1000000000 }
+];
+
+function getTemporaryMutationPreviews(profile) {
+    const username = String(profile?.username || "").replace(/^@/, "").toLowerCase();
+    if (username !== TEMPORARY_PREVIEW_USERNAME) return [];
+    return TEMPORARY_MUTATION_PREVIEWS.map((item) => ({
+        displayName: item.displayName,
+        username: TEMPORARY_PREVIEW_USERNAME,
+        profileImageUrl: profile?.profileImageUrl || "",
+        baseOddsDenominator: 100,
+        combinedOddsDenominator: item.odds,
+        baseRarityTier: "Preview",
+        mutations: item.mutations
+    }));
+}
+
+const collectionGrid = document.getElementById("collection-grid");
+const collectionSearch = document.getElementById("collection-search");
+const collectionSort = document.getElementById("collection-sort");
+const collectionPagination = document.getElementById("collection-pagination");
+const COLLECTIONS_PER_PAGE = 12;
+let currentCollectionPage = 1;
+
+function displayCollection() {
+    const search = collectionSearch.value.toLowerCase().trim();
+
+    let results = collectibles.filter((item) => {
+        return (
+            item.name.toLowerCase().includes(search) ||
+            (item.mutation && item.mutation.toLowerCase().includes(search))
+        );
+    });
+
+    if (collectionSort.value === "rarest") {
+        results.sort((a, b) => b.rarity - a.rarity);
+    } else if (collectionSort.value === "common") {
+        results.sort((a, b) => a.rarity - b.rarity);
+    } else if (collectionSort.value === "name") {
+        results.sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    const totalPages = Math.max(1, Math.ceil(results.length / COLLECTIONS_PER_PAGE));
+    currentCollectionPage = Math.min(currentCollectionPage, totalPages);
+    const startIndex = (currentCollectionPage - 1) * COLLECTIONS_PER_PAGE;
+    const pageResults = results.slice(startIndex, startIndex + COLLECTIONS_PER_PAGE);
+
+    collectionGrid.innerHTML = "";
+    collectionPagination.innerHTML = "";
+
+    if (results.length === 0) {
+        collectionGrid.innerHTML = `
+            <div class="empty-state">
+                <span>⌕</span>
+                <strong>No collectibles found</strong>
+                <small>Try another search.</small>
+            </div>
+        `;
+        return;
+    }
+
+    pageResults.forEach((item) => {
+        const card = document.createElement("div");
+        const mutations = Array.isArray(item.mutations)
+            ? item.mutations
+            : (item.mutation ? String(item.mutation).split(/\s+\+\s+/) : []);
+        const mutationClass = mutations.map((name) => "mutation-" + String(name).toLowerCase().replace(/[^a-z0-9_-]/g, "")).join(" ");
+
+        card.className = `collectible-card ${item.style || ""}`;
+        card.innerHTML = `
+            <div class="collectible-avatar-wrap">
+                <div class="collectible-art" aria-label="${mutations.length ? mutations.join(", ") + " mutations" : "No mutation"} avatar preview">${item.icon || "✦"}</div>
+                <div class="mutation-effects" aria-hidden="true"></div>
+            </div>
+            <div class="collectible-details">
+                <strong>${item.name}</strong>
+                <small>${item.username ? "@" + item.username + " · " : ""}${mutations.join(" + ") || "No mutation"} · ${item.baseRarityTier || "Unclassified"}</small>
+                <div class="rarity">1 / ${item.rarity.toLocaleString()}</div>
+            </div>
+        `;
+        const art = card.querySelector(".collectible-art");
+        if (item.profileImageUrl) setAvatarImage(art, item.profileImageUrl, item.icon || "✦", "collection-user-avatar");
+
+        const effects = card.querySelector(".mutation-effects");
+        mutations.forEach((name, index) => {
+            const effect = document.createElement("span");
+            effect.className = "mutation-effect mutation-" + String(name).toLowerCase().replace(/[^a-z0-9_-]/g, "");
+            effect.style.setProperty("--effect-index", String(index));
+            effects.appendChild(effect);
+        });
+        collectionGrid.appendChild(card);
+    });
+
+    if (totalPages > 1) {
+        const previous = document.createElement("button");
+        previous.className = "collection-page-button";
+        previous.textContent = "‹";
+        previous.setAttribute("aria-label", "Previous page");
+        previous.disabled = currentCollectionPage === 1;
+        previous.addEventListener("click", () => {
+            currentCollectionPage--;
+            displayCollection();
+        });
+        collectionPagination.appendChild(previous);
+
+        for (let page = 1; page <= totalPages; page++) {
+            const button = document.createElement("button");
+            button.className = "collection-page-button";
+            button.textContent = page;
+            button.setAttribute("aria-label", `Page ${page}`);
+            button.setAttribute("aria-current", page === currentCollectionPage ? "page" : "false");
+            if (page === currentCollectionPage) button.classList.add("active");
+            button.addEventListener("click", () => {
+                currentCollectionPage = page;
+                displayCollection();
+            });
+            collectionPagination.appendChild(button);
+        }
+
+        const next = document.createElement("button");
+        next.className = "collection-page-button";
+        next.textContent = "›";
+        next.setAttribute("aria-label", "Next page");
+        next.disabled = currentCollectionPage === totalPages;
+        next.addEventListener("click", () => {
+            currentCollectionPage++;
+            displayCollection();
+        });
+        collectionPagination.appendChild(next);
+
+        const status = document.createElement("span");
+        status.className = "collection-page-status";
+        status.textContent = `${currentCollectionPage} / ${totalPages}`;
+        collectionPagination.appendChild(status);
+    }
+}
+
+const collectionPlayerSearch = document.getElementById("collection-player-search");
+if (collectionPlayerSearch) {
+    collectionPlayerSearch.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && event.target.value.trim()) {
+            window.dispatchEvent(new CustomEvent("catchgame:collection-search", {
+                detail: event.target.value.trim()
+            }));
+        }
+    });
+}
+
+collectionSearch.addEventListener("input", () => {
+    currentCollectionPage = 1;
+    displayCollection();
+});
+collectionSort.addEventListener("change", () => {
+    currentCollectionPage = 1;
+    displayCollection();
+});
+
+// =========================================
+// PROFILE SEARCH - VISUAL DEMO
+// =========================================
+
+document.getElementById("profile-search").addEventListener(
+    "keydown",
+    (event) => {
+        if (event.key === "Enter" && event.target.value.trim()) {
+            window.dispatchEvent(new CustomEvent("catchgame:profile-search", {
+                detail: event.target.value.trim()
+            }));
+        }
+    }
+);
+
+// =========================================
+// TRAIT ROLL - VISUAL DEMO
+// =========================================
+
+document.getElementById("roll-trait").addEventListener("click", () => {
+    document.getElementById("roll-message").textContent =
+        "Type !trait in Twitch chat. Streamer.bot handles your daily trait roll.";
+});
+
+// =========================================
+// PUBLIC CONFIG DISPLAY (VALUES COME FROM STREAMER.BOT)
+// =========================================
+
+function renderPublicConfig(config) {
+    const traitRatesContainer = document.getElementById("trait-rates");
+    const mutationRatesContainer = document.getElementById("mutation-rates");
+    if (!traitRatesContainer || !mutationRatesContainer) return;
+
+    traitRatesContainer.innerHTML = "";
+    mutationRatesContainer.innerHTML = "";
+
+    (config?.traitRollTiers || []).forEach((tier) => {
+        const row = document.createElement("div");
+        row.className = "rate-row";
+        row.innerHTML = `
+            <span class="tier-dot ${String(tier.name || "").toLowerCase()}"></span>
+            <strong>${tier.name || "Unknown"}</strong>
+            <span>${Number(tier.chance || 0)}%</span>
+        `;
+        traitRatesContainer.appendChild(row);
+    });
+
+    Object.entries(config?.mutationBaseChancePercent || {}).forEach(([name, chance]) => {
+        const row = document.createElement("div");
+        row.className = "rate-row";
+        const mutationClass = "mutation-" + String(name).toLowerCase().replace(/[^a-z0-9_-]/g, "");
+        row.innerHTML = `
+            <span class="tier-dot ${mutationClass}"></span>
+            <strong>${name}</strong>
+            <span>${Number(chance || 0)}%</span>
+        `;
+        mutationRatesContainer.appendChild(row);
+    });
+}
+
+// =========================================
+// STARTUP
+// =========================================
+
+displayFeed();
+displayCollection();
+
+function setAvatarImage(container, imageUrl, fallbackText, className = 'twitch-avatar-image') {
+    if (!container) return;
+    container.textContent = '';
+    if (imageUrl && /^https:\/\//i.test(String(imageUrl))) {
+        const image = document.createElement('img');
+        image.className = className;
+        image.src = imageUrl;
+        image.alt = '';
+        image.loading = 'lazy';
+        image.referrerPolicy = 'no-referrer';
+        image.addEventListener('error', () => { image.remove(); container.textContent = fallbackText || '?'; }, { once: true });
+        container.appendChild(image);
+    } else {
+        container.textContent = fallbackText || '?';
+    }
+}
+/* Read-only display API used by the Twitch PubSub client. */
+window.CatchGameUI = {
+    applyBranding(config) {
+        const isHttpsUrl = (value) => {
+            try { return new URL(String(value || "")).protocol === "https:"; }
+            catch (_) { return false; }
+        };
+        const iconUrl = isHttpsUrl(config?.iconUrl) ? String(config.iconUrl) : "";
+        document.querySelectorAll(".brand-icon").forEach((container) => {
+            container.replaceChildren();
+            if (!iconUrl) { container.textContent = "C"; return; }
+            const image = document.createElement("img");
+            image.className = "brand-icon-image";
+            image.src = iconUrl;
+            image.alt = "Catch Game";
+            image.referrerPolicy = "no-referrer";
+            image.addEventListener("error", () => { container.textContent = "C"; }, { once: true });
+            container.appendChild(image);
+        });
+
+        const bannerUrl = isHttpsUrl(config?.bannerUrl) ? String(config.bannerUrl) : "";
+        document.querySelectorAll(".topbar").forEach((topbar) => {
+            let image = topbar.querySelector(".topbar-banner");
+            if (!image && bannerUrl) {
+                image = document.createElement("img");
+                image.className = "topbar-banner";
+                image.alt = "";
+                image.setAttribute("aria-hidden", "true");
+                topbar.prepend(image);
+            }
+            if (!image) return;
+            if (!bannerUrl) {
+                image.remove();
+                topbar.classList.remove("has-banner");
+                return;
+            }
+            image.onload = () => topbar.classList.add("has-banner");
+            image.onerror = () => topbar.classList.remove("has-banner");
+            image.src = bannerUrl;
+        });
+    },
+    setActivities(items) {
+        activities.splice(0, activities.length, ...(Array.isArray(items) ? items : []));
+        displayFeed();
+    },
+    addActivity(item) {
+        if (!item) return;
+        activities.push(item);
+        while (activities.length > 50) activities.shift();
+        displayFeed();
+    },
+    setCollection(profile) {
+        const realCollection = Array.isArray(profile?.collection) ? profile.collection : [];
+        const previewCollection = getTemporaryMutationPreviews(profile);
+        const collection = [...realCollection, ...previewCollection];
+        collectibles.splice(0, collectibles.length, ...collection.map((item) => {
+            const mutations = Array.isArray(item.mutations) ? item.mutations : [];
+            return {
+                name: item.displayName || item.username || "Unknown",
+                username: item.username || "",
+                profileImageUrl: item.profileImageUrl || "",
+                rarity: Number(item.combinedOddsDenominator || item.baseOddsDenominator || 0),
+                baseRarityTier: item.baseRarityTier || "Unclassified",
+                mutations,
+                mutation: mutations.join(" + ") || null,
+                icon: "✦",
+                style: mutations.includes("Golden") ? "golden" : ""
+            };
+        }));
+        displayCollection();
+        const playerStatus = document.getElementById("collection-player-status");
+        if (playerStatus) {
+            const playerName = profile?.displayName || profile?.username || "";
+            playerStatus.textContent = !profile
+                ? "Search for a player to view their collection."
+                : (collection.length
+                    ? "Showing " + playerName + "'s collection (" + collection.length + " catches)."
+                    : playerName + " has no catches in their collection yet.");
+            playerStatus.classList.remove("error");
+        }
+        const playerHeading = document.getElementById("collection-player-search");
+        if (playerHeading && profile) playerHeading.value = profile.username || profile.displayName || "";
+        const summary = document.querySelector("#collections .collection-summary");
+        if (summary) {
+            summary.innerHTML = `
+                <div><span>COLLECTED</span><strong>${Number(profile?.collectionCount || realCollection.length) + previewCollection.length}</strong></div>
+                <div><span>UNIQUE PLAYERS</span><strong>${Number(profile?.uniquePlayersCount || 0)}</strong></div>
+                <div><span>RAREST CATCH</span><strong>${Number(profile?.rarestCatchDenominator || 0) > 0 ? "1 / " + Number(profile.rarestCatchDenominator).toLocaleString() : "—"}</strong></div>
+            `;
+        }
+    },
+    setViewer(user) {
+        const username = document.getElementById("viewer-username");
+        const avatar = document.querySelector(".viewer-avatar");
+        const login = user?.login || user?.username || "";
+        if (username) username.textContent = login ? "@" + login : "Twitch Viewer";
+        setAvatarImage(avatar, user?.profile_image_url || user?.profileImageUrl || "", login ? login.slice(0, 1).toUpperCase() : "?");
+    },
+    renderProfile(profile) {
+        if (!profile) return;
+        const name = profile.displayName || profile.username || "Unknown player";
+        const identity = document.querySelector(".profile-identity h2");
+        if (identity) identity.textContent = name;
+        const avatar = document.querySelector(".large-avatar");
+        setAvatarImage(avatar, profile.profileImageUrl || "", name.slice(0, 1).toUpperCase());
+
+        const stats = document.querySelector(".profile-stats");
+        if (stats) {
+            const rank = Number(profile.leaderboardRank || 0);
+            stats.innerHTML = `
+                <div class="stat"><span>CATCHER LEVEL</span><strong>${Number(profile.catcherLevel || 1)}</strong></div>
+                <div class="stat"><span>SUCCESSFUL CATCHES</span><strong>${Number(profile.successfulCatches || 0).toLocaleString()}</strong></div>
+                <div class="stat"><span>COLLECTED</span><strong>${Number(profile.collectionCount || 0).toLocaleString()}</strong></div>
+                <div class="stat"><span>MUTATION LUCK</span><strong>${Number(profile.mutationLuckMultiplier || 1).toFixed(2)}×</strong></div>
+                <div class="stat"><span>CATCH DIFFICULTY</span><strong>${profile.catchDifficultyMultiplier == null ? "—" : Number(profile.catchDifficultyMultiplier).toFixed(2) + "×"}</strong></div>
+                <div class="stat"><span>CATCH CHANCE</span><strong>${profile.catchChancePercent == null || Number(profile.catchChancePercent) < 0 ? "—" : Number(profile.catchChancePercent).toFixed(2) + "%"}</strong></div>
+                <div class="stat leaderboard-rank-stat"><span>LEADERBOARD RANK</span><strong>${rank > 0 ? "#" + rank : "—"}</strong></div>
+            `;
+        }
+        const rankLabel = document.querySelector(".rank-label");
+        if (rankLabel) rankLabel.textContent = String(profile.rankName || "Follower").toUpperCase();
+
+        const level = Number(profile.catcherLevel || 1);
+        const progressHeading = document.querySelector("#profiles .content-heading span");
+        if (progressHeading) progressHeading.textContent = "LEVEL " + level;
+        const progressInfo = document.querySelector(".progress-info");
+        if (progressInfo) progressInfo.innerHTML = `<strong>Next level</strong><span>${Number(profile.catchesIntoLevel || 0)} / ${Number(profile.catchesForLevel || 5)} catches</span>`;
+        const progressFill = document.querySelector(".progress-fill");
+        if (progressFill) progressFill.style.width = Number(profile.progressPercent || 0) + "%";
+        const progressText = document.querySelector(".progress-card small");
+        if (progressText) progressText.textContent = Number(profile.catchesUntilNextLevel || 0) +
+            " more successful catches to reach level " + Number(profile.nextLevel || level + 1) + ".";
+
+        const trait = profile.activeTrait || "None";
+        const traitSummary = document.querySelector(".trait-summary");
+        if (traitSummary) {
+            const strong = traitSummary.querySelector("strong");
+            if (strong) strong.textContent = trait;
+            const span = traitSummary.querySelector("span:not(.tier-tag)");
+            if (span) span.textContent = trait === "Critical" ? "Mythic trait · Just_ mutation bonus" : (trait === "None" ? "No active trait" : "Active trait");
+            const tag = traitSummary.querySelector(".tier-tag");
+            if (tag) {
+                const tier = String(profile.traitTier || "None").toLowerCase();
+                tag.textContent = String(profile.traitTier || "NONE").toUpperCase();
+                tag.className = "tier-tag " + tier;
+            }
+        }
+        const activeCard = document.querySelector(".active-trait-card");
+        if (activeCard) {
+            const heading = activeCard.querySelector("h2");
+            if (heading) heading.textContent = trait;
+            const description = activeCard.querySelector(".trait-description");
+            if (description) description.textContent = trait === "Critical"
+                ? "Your Just_ mutation chance is increased to 5%."
+                : (trait === "None" ? "This player does not currently have an active trait." : "Trait effects are applied by Streamer.bot.");
+            const detail = activeCard.querySelector(".active-trait-content p");
+            if (detail) detail.textContent = trait === "Critical"
+                ? "A Mythic trait with a special Just_ mutation bonus."
+                : (trait === "None" ? "No active trait." : "This player's active trait.");
+            const tag = activeCard.querySelector(".tier-tag");
+            if (tag) {
+                const tier = String(profile.traitTier || "None").toLowerCase();
+                tag.textContent = String(profile.traitTier || "NONE").toUpperCase();
+                tag.className = "tier-tag " + tier;
+            }
+        }
+        const rollMessage = document.getElementById("roll-message");
+        if (rollMessage) rollMessage.textContent = profile.traitLastRolledUtc
+            ? "Last rolled: " + new Date(profile.traitLastRolledUtc).toLocaleString()
+            : "Type !trait in Twitch chat to roll your daily trait.";
+    },
+    renderLeaderboard(leaders) {
+        const rows = Array.isArray(leaders) ? leaders : [];
+        const podium = document.querySelector(".podium");
+        const podiumRows = [
+            { selector: ".podium-player.second", player: rows[1], rank: "2ND" },
+            { selector: ".podium-player.first", player: rows[0], rank: "1ST" },
+            { selector: ".podium-player.third", player: rows[2], rank: "3RD" }
+        ];
+        podiumRows.forEach(({ selector, player, rank }) => {
+            const card = podium?.querySelector(selector);
+            if (!card) return;
+            const avatar = card.querySelector(".podium-avatar");
+            const place = card.querySelector(".podium-place");
+            const name = card.querySelector("strong");
+            const points = card.querySelector(".podium-points");
+            const unique = card.querySelector("small");
+            if (avatar) setAvatarImage(avatar, player?.profileImageUrl || "", player ? String(player.displayName || "?").slice(0, 1).toUpperCase() : "—");
+            if (place) place.textContent = player ? rank : "—";
+            if (name) name.textContent = player ? (player.displayName || "Unknown") : "Waiting";
+            if (points) points.textContent = player ? Math.round(Number(player.rarityPoints || 0)).toLocaleString() + " pts" : "—";
+            if (unique) unique.textContent = player ? Number(player.uniquePeople || 0) + " unique people" : "No data yet";
+        });
+
+        const list = document.querySelector("#leaderboard .leaderboard-list");
+        if (!list) return;
+        list.innerHTML = '<div class="leaderboard-header"><span>PLAYER</span><span>COLLECTION POINTS</span><span>UNIQUE PEOPLE</span></div>' +
+            rows.slice(3).map((player) => '<div class="leader-row"><span class="leader-name"><b>' +
+                String(player.rank).padStart(2, "0") + '</b> ' + String(player.displayName || "Unknown") +
+                '</span><strong class="leader-points">' + Math.round(Number(player.rarityPoints || 0)).toLocaleString() +
+                '</strong><span class="leader-unique">' + Number(player.uniquePeople || 0) + '</span></div>').join("");
+        if (rows.length <= 3) list.innerHTML += '<p class="empty-state">No additional players yet.</p>';
+    },
+    clearProfile() {
+        const identity = document.querySelector(".profile-identity h2");
+        if (identity) identity.textContent = "No profile selected";
+        const avatar = document.querySelector(".large-avatar");
+        if (avatar) setAvatarImage(avatar, "", "?");
+        const rankLabel = document.querySelector(".rank-label");
+        if (rankLabel) rankLabel.textContent = "NO PROFILE";
+        const stats = document.querySelector(".profile-stats");
+        if (stats) stats.innerHTML = '<div class="stat"><span>CATCHER LEVEL</span><strong>—</strong></div><div class="stat"><span>SUCCESSFUL CATCHES</span><strong>—</strong></div><div class="stat"><span>COLLECTED</span><strong>—</strong></div><div class="stat"><span>MUTATION LUCK</span><strong>—</strong></div><div class="stat leaderboard-rank-stat"><span>LEADERBOARD RANK</span><strong>—</strong></div>';
+        const progressInfo = document.querySelector(".progress-info");
+        if (progressInfo) progressInfo.innerHTML = "<strong>Progression</strong><span>Waiting for profile data</span>";
+        const progressFill = document.querySelector(".progress-fill");
+        if (progressFill) progressFill.style.width = "0%";
+        const progressText = document.querySelector(".progress-card small");
+        if (progressText) progressText.textContent = "Search for a player or connect your Twitch account.";
+        const trait = document.querySelector(".trait-summary strong");
+        if (trait) trait.textContent = "No active trait";
+        const tier = document.querySelector(".trait-summary .tier-tag");
+        if (tier) { tier.textContent = "NONE"; tier.className = "tier-tag"; }
+        const activeCard = document.querySelector(".active-trait-card");
+        if (activeCard) {
+            const heading = activeCard.querySelector("h2");
+            if (heading) heading.textContent = "No active trait";
+            const description = activeCard.querySelector(".trait-description");
+            if (description) description.textContent = "Select a player to view their active trait.";
+            const detail = activeCard.querySelector(".active-trait-content p");
+            if (detail) detail.textContent = "No active trait selected.";
+            const tag = activeCard.querySelector(".tier-tag");
+            if (tag) { tag.textContent = "NONE"; tag.className = "tier-tag"; }
+        }
+    },
+    showCollectionSearchMessage(message, error = false) {
+        const status = document.getElementById("collection-player-status");
+        if (!status) return;
+        status.textContent = message;
+        status.classList.toggle("error", !!error);
+    },
+    renderPublicConfig,
+    showMessage(message, error = false) {
+        const note = document.getElementById("command-note");
+        if (!note) return;
+        note.textContent = message;
+        note.classList.toggle("error", !!error);
+    }
+};
+
+
+
+console.log("Catch Game visual prototype loaded!");
+
+
+</script>
+    <script>
+        // Local-only preview: these sample cards exist only in this page session.
+        window.CatchGameUI.setViewer({ login: "ca11meoskar" });
+        window.CatchGameUI.setCollection({
+            username: "ca11meoskar",
+            displayName: "ca11meoskar",
+            collection: [],
+            collectionCount: 0,
+            uniquePlayersCount: 0
+        });
+        document.querySelector('.tab[data-tab="collections"]')?.click();
+    </script>
+</body>
+</html>
