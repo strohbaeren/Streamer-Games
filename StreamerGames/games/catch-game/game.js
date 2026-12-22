@@ -57,6 +57,9 @@ function getActivityMutations(activity) {
 }
 
 function displayFeed() {
+    const wasAtBottom = !activityWindow ||
+        activityWindow.scrollHeight - activityWindow.scrollTop - activityWindow.clientHeight <= 48;
+    const previousScrollTop = activityWindow ? activityWindow.scrollTop : 0;
     const mutationsOnly = mutationFilter.checked;
     const hideFailedCatches = failedCatchFilter.checked;
 
@@ -89,6 +92,7 @@ function displayFeed() {
                 <small>Try adjusting your feed filters.</small>
             </div>
         `;
+        if (activityWindow) activityWindow.scrollTop = 0;
         return;
     }
 
@@ -129,8 +133,13 @@ function displayFeed() {
         activityList.appendChild(item);
     });
 
-    // Keep the newest chat messages in view, like Twitch chat.
-    activityList.scrollTop = activityList.scrollHeight;
+    // Follow new messages only while the viewer is already at the bottom.
+    // If they scroll upward to read history, preserve their position.
+    if (activityWindow) {
+        activityWindow.scrollTop = wasAtBottom
+            ? activityWindow.scrollHeight
+            : previousScrollTop;
+    }
 }
 
 mutationFilter.addEventListener("change", displayFeed);
@@ -303,6 +312,54 @@ collectionSort.addEventListener("change", () => {
 });
 
 // =========================================
+// MUTATION VISUAL SHOWCASE - DEMO ONLY
+// =========================================
+
+function renderMutationShowcase() {
+    const showcase = document.getElementById("mutation-showcase-grid");
+    if (!showcase) return;
+
+    const previews = [
+        { name: "Golden", mutations: ["Golden"] },
+        { name: "Frozen", mutations: ["Frozen"] },
+        { name: "Void", mutations: ["Void"] },
+        { name: "Rainbow", mutations: ["Rainbow"] },
+        { name: "Celestial", mutations: ["Celestial"] },
+        { name: "Corrupted", mutations: ["Corrupted"] },
+        { name: "Just_", mutations: ["Just_"] },
+        { name: "Golden + Frozen", mutations: ["Golden", "Frozen"] },
+        { name: "Void + Rainbow", mutations: ["Void", "Rainbow"] },
+        { name: "Celestial + Corrupted", mutations: ["Celestial", "Corrupted"] },
+        { name: "Corrupted + Just_", mutations: ["Corrupted", "Just_"] },
+        { name: "All mutations", mutations: ["Golden", "Frozen", "Void", "Rainbow", "Celestial", "Corrupted", "Just_"] }
+    ];
+
+    showcase.innerHTML = "";
+    previews.forEach((preview) => {
+        const card = document.createElement("div");
+        card.className = "collectible-card mutation-showcase-card";
+        card.innerHTML = `
+            <div class="collectible-avatar-wrap">
+                <div class="collectible-art" aria-label="${preview.name} mutation preview">✦</div>
+                <div class="mutation-effects" aria-hidden="true"></div>
+            </div>
+            <div class="collectible-details">
+                <strong>${preview.name}</strong>
+                <small>Visual demo · not a real catch</small>
+            </div>
+        `;
+        const effects = card.querySelector(".mutation-effects");
+        preview.mutations.forEach((name, index) => {
+            const effect = document.createElement("span");
+            effect.className = "mutation-effect mutation-" + name.toLowerCase().replace(/[^a-z0-9_-]/g, "");
+            effect.style.setProperty("--effect-index", String(index));
+            effects.appendChild(effect);
+        });
+        showcase.appendChild(card);
+    });
+}
+
+// =========================================
 // PROFILE SEARCH - VISUAL DEMO
 // =========================================
 
@@ -368,6 +425,7 @@ function renderPublicConfig(config) {
 
 displayFeed();
 displayCollection();
+renderMutationShowcase();
 
 function setAvatarImage(container, imageUrl, fallbackText, className = 'twitch-avatar-image') {
     if (!container) return;
