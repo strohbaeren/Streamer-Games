@@ -1848,36 +1848,121 @@ button {
 .topbar > :not(.topbar-banner) { position:relative; z-index:1; }
 .brand-icon-image { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
 
-/* COLLECTION MUTATION EFFECTS: each mutation receives its own independent ring. */
-.collectible-avatar-wrap { position:relative; width:62px; height:62px; flex:0 0 62px; display:grid; place-items:center; }
-.collectible-avatar-wrap .collectible-art { position:relative; z-index:1; width:54px; height:54px; flex:0 0 54px; }
-.collectible-avatar-wrap .collection-user-avatar { width:54px; height:54px; }
-.mutation-effects { position:absolute; inset:0; z-index:2; pointer-events:none; }
-.mutation-effect { position:absolute; inset:calc(var(--effect-index,0) * -3px); box-sizing:border-box; border:2px solid transparent; border-radius:50%; background-image:none; }
-.mutation-effect.mutation-golden { border-color:#f5d77e; box-shadow:0 0 7px rgba(245,215,126,.75); }
-.mutation-effect.mutation-frozen { border-color:#b9efff; box-shadow:0 0 8px rgba(120,204,233,.8); }
-.mutation-effect.mutation-void { border-color:#a987ed; box-shadow:0 0 8px rgba(130,85,214,.8); }
-.mutation-effect.mutation-rainbow { border-color:#e2a7ec; box-shadow:0 0 9px rgba(181,154,255,.8); animation:rainbow-mutation-glow 3s linear infinite; }
-.mutation-effect.mutation-celestial { inset:-5px -2px 3px; border-color:#b4fbff; box-shadow:0 -4px 10px rgba(98,201,230,.9); }
-.mutation-effect.mutation-corrupted { border-color:#ff526b; box-shadow:2px 0 7px rgba(255,38,63,.85),-2px 0 7px rgba(181,43,131,.7); }
-.mutation-effect.mutation-corrupted::before,
-.mutation-effect.mutation-corrupted::after {
-    content:"";
-    position:absolute;
-    left:-4px;
-    right:-4px;
-    height:3px;
-    border-radius:2px;
-    background:rgba(255,82,107,.85);
-    box-shadow:0 0 4px rgba(255,38,63,.9);
+/* COLLECTION MUTATION COSMETICS
+   Small fixed-size avatar pins. Effects never create larger rings or change avatar layout. */
+.collectible-avatar-wrap {
+    position: relative;
+    isolation: isolate;
+    width: 62px;
+    height: 62px;
+    flex: 0 0 62px;
+    display: grid;
+    place-items: center;
 }
-.mutation-effect.mutation-corrupted::before { top:30%; animation:corrupted-glitch 650ms steps(2,end) infinite; }
-.mutation-effect.mutation-corrupted::after { top:66%; background:rgba(181,43,131,.9); animation:corrupted-glitch 480ms steps(2,end) infinite reverse; }
-@keyframes corrupted-glitch {
-    0%,100% { opacity:.45; transform:translateX(2px); }
-    50% { opacity:1; transform:translateX(-3px); }
+.collectible-avatar-wrap .collectible-art {
+    position: relative;
+    z-index: 1;
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+    overflow: hidden;
 }
-.mutation-effect.mutation-just_ { border-color:#ff263f; box-shadow:0 0 11px rgba(255,38,63,.95); }
-@keyframes rainbow-mutation-glow { 0%,100% { filter:hue-rotate(0deg); } 50% { filter:hue-rotate(90deg); } }
+.collectible-avatar-wrap .collection-user-avatar {
+    width: 54px;
+    height: 54px;
+}
+.mutation-effects {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: visible;
+    pointer-events: none;
+}
+.mutation-effect {
+    position: absolute;
+    width: 17px;
+    height: 17px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 50%;
+    background: #171923;
+    box-shadow: 0 1px 4px rgba(0,0,0,.55);
+    color: #fff;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+}
+.mutation-effect::before {
+    content: "";
+    display: block;
+}
+.mutation-effect::after { content: none; }
 
+/* Each mutation gets a compact, recognizable pin rather than a full avatar border. */
+.mutation-effect.mutation-golden {
+    color: #f4cf78;
+    border-color: rgba(244,207,120,.65);
+}
+.mutation-effect.mutation-golden::before { content: "✦"; }
 
+.mutation-effect.mutation-frozen {
+    color: #b9efff;
+    border-color: rgba(185,239,255,.65);
+}
+.mutation-effect.mutation-frozen::before { content: "❄"; font-size: 10px; }
+
+.mutation-effect.mutation-void {
+    color: #c4a7ff;
+    border-color: rgba(169,135,237,.7);
+}
+.mutation-effect.mutation-void::before { content: "◆"; font-size: 9px; }
+
+.mutation-effect.mutation-rainbow {
+    color: #f2b5e8;
+    border-color: rgba(226,167,236,.7);
+    animation: mutation-rainbow-tint 5s linear infinite;
+}
+.mutation-effect.mutation-rainbow::before { content: "✧"; font-size: 13px; }
+
+.mutation-effect.mutation-celestial {
+    color: #b4fbff;
+    border-color: rgba(98,201,230,.7);
+    box-shadow: 0 0 6px rgba(98,201,230,.22), 0 1px 4px rgba(0,0,0,.55);
+    animation: mutation-celestial-twinkle 3.2s ease-in-out infinite;
+}
+.mutation-effect.mutation-celestial::before { content: "✦"; font-size: 12px; }
+
+.mutation-effect.mutation-corrupted {
+    color: #ff8297;
+    border-color: rgba(255,100,125,.7);
+    background: #241720;
+}
+.mutation-effect.mutation-corrupted::before { content: "⌁"; font-size: 14px; transform: rotate(-25deg); }
+
+.mutation-effect.mutation-just_ {
+    color: #ff6678;
+    border-color: rgba(255,38,63,.8);
+    background: #210f16;
+    box-shadow: 0 0 6px rgba(255,38,63,.28), 0 1px 4px rgba(0,0,0,.55);
+}
+.mutation-effect.mutation-just_::before { content: "♜"; font-size: 10px; }
+
+/* Seven fixed slots: additional mutations never push the avatar outward. */
+.mutation-effect:nth-child(1) { top: 0; right: 0; }
+.mutation-effect:nth-child(2) { right: 0; bottom: 0; }
+.mutation-effect:nth-child(3) { bottom: 0; left: 0; }
+.mutation-effect:nth-child(4) { top: 0; left: 0; }
+.mutation-effect:nth-child(5) { top: -2px; left: 22px; }
+.mutation-effect:nth-child(6) { top: 22px; right: -2px; }
+.mutation-effect:nth-child(7) { bottom: -2px; left: 22px; }
+
+@keyframes mutation-rainbow-tint {
+    0%, 100% { filter: hue-rotate(0deg); }
+    50% { filter: hue-rotate(35deg); }
+}
+@keyframes mutation-celestial-twinkle {
+    0%, 100% { opacity: .88; transform: scale(.96); }
+    50% { opacity: 1; transform: scale(1.08); }
+}
