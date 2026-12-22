@@ -18,7 +18,12 @@ test("viewer runtime only listens for broadcaster PubSub messages", () => {
     const runtime = read("runtime.js");
     assert.match(runtime, /Twitch\.ext\.listen\("broadcast"/);
     assert.doesNotMatch(runtime, /Twitch\.ext\.send\(/);
-    assert.doesNotMatch(runtime, /fetch\(|XMLHttpRequest|new WebSocket/i);
+    // The viewer may make one read-only Twitch Helix lookup for the linked
+    // viewer's public username/avatar. No game-state or write endpoints are allowed.
+    assert.match(runtime, /https:\/\/api\.twitch\.tv\/helix\/users\?id=/);
+    assert.match(runtime, /"Authorization": `Extension \${auth\.helixToken}`/);
+    assert.doesNotMatch(runtime, /XMLHttpRequest|new WebSocket/i);
+    assert.doesNotMatch(runtime, /method:\s*["'](?:POST|PUT|PATCH|DELETE)["']/i);
     assert.doesNotMatch(runtime, /calculateDifficulty|rollMutation|executeCatch|catchChance/i);
     assert.match(runtime, /DecompressionStream/);
     assert.equal(existsSync(new URL("engine/core.js", base)), false);
