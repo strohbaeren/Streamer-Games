@@ -1851,6 +1851,8 @@ button {
 /* COLLECTION MUTATION COSMETICS
    The highest mutation themes the card; every mutation keeps its own avatar slot. */
 .collectible-card {
+    padding-top: 6px;
+    padding-bottom: 6px;
     position: relative;
     isolation: isolate;
     overflow: hidden;
