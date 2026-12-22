@@ -2341,3 +2341,16 @@ body {
 @media (max-height: 430px) {
     #feed .activity-window { min-height: 36px; }
 }
+
+
+/* Give collection cards a little more vertical room so mutation and rarity
+   labels stay inside the card instead of touching or crossing its edges. */
+.collectible-card {
+    min-height: 100px;
+    box-sizing: border-box;
+}
+@media (max-width: 600px) {
+    .collectible-card {
+        min-height: 96px;
+    }
+}
