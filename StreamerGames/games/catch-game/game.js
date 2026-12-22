@@ -171,37 +171,6 @@ catchForm.addEventListener("submit", (event) => {
 // COLLECTION
 // =========================================
 
-// Temporary visual-only collection samples. These never enter Streamer.bot data.
-const TEMPORARY_PREVIEW_USERNAME = "ca11meoskar";
-const TEMPORARY_MUTATION_PREVIEWS = [
-    { displayName: "Golden Preview", mutations: ["Golden"], odds: 667 },
-    { displayName: "Frozen Preview", mutations: ["Frozen"], odds: 1250 },
-    { displayName: "Void Preview", mutations: ["Void"], odds: 2000 },
-    { displayName: "Rainbow Preview", mutations: ["Rainbow"], odds: 3333 },
-    { displayName: "Celestial Preview", mutations: ["Celestial"], odds: 6667 },
-    { displayName: "Corrupted Preview", mutations: ["Corrupted"], odds: 10000 },
-    { displayName: "Just_ Preview", mutations: ["Just_"], odds: 200000 },
-    { displayName: "Golden + Frozen", mutations: ["Golden", "Frozen"], odds: 8333 },
-    { displayName: "Void + Rainbow", mutations: ["Void", "Rainbow"], odds: 66667 },
-    { displayName: "Celestial + Corrupted", mutations: ["Celestial", "Corrupted"], odds: 666667 },
-    { displayName: "Corrupted + Just_", mutations: ["Corrupted", "Just_"], odds: 20000000 },
-    { displayName: "All Mutations Preview", mutations: ["Golden", "Frozen", "Void", "Rainbow", "Celestial", "Corrupted", "Just_"], odds: 1000000000 }
-];
-
-function getTemporaryMutationPreviews(profile) {
-    const username = String(profile?.username || "").replace(/^@/, "").toLowerCase();
-    if (username !== TEMPORARY_PREVIEW_USERNAME) return [];
-    return TEMPORARY_MUTATION_PREVIEWS.map((item) => ({
-        displayName: item.displayName,
-        username: TEMPORARY_PREVIEW_USERNAME,
-        profileImageUrl: profile?.profileImageUrl || "",
-        baseOddsDenominator: 100,
-        combinedOddsDenominator: item.odds,
-        baseRarityTier: "Preview",
-        mutations: item.mutations
-    }));
-}
-
 const collectionGrid = document.getElementById("collection-grid");
 const collectionSearch = document.getElementById("collection-search");
 const collectionSort = document.getElementById("collection-sort");
@@ -495,8 +464,7 @@ window.CatchGameUI = {
     },
     setCollection(profile) {
         const realCollection = Array.isArray(profile?.collection) ? profile.collection : [];
-        const previewCollection = getTemporaryMutationPreviews(profile);
-        const collection = [...realCollection, ...previewCollection];
+        const collection = realCollection;
         collectibles.splice(0, collectibles.length, ...collection.map((item) => {
             const mutations = Array.isArray(item.mutations) ? item.mutations : [];
             return {
@@ -527,7 +495,7 @@ window.CatchGameUI = {
         const summary = document.querySelector("#collections .collection-summary");
         if (summary) {
             summary.innerHTML = `
-                <div><span>COLLECTED</span><strong>${Number(profile?.collectionCount || realCollection.length) + previewCollection.length}</strong></div>
+                <div><span>COLLECTED</span><strong>${Number(profile?.collectionCount ?? realCollection.length)}</strong></div>
                 <div><span>UNIQUE PLAYERS</span><strong>${Number(profile?.uniquePlayersCount || 0)}</strong></div>
                 <div><span>RAREST CATCH</span><strong>${Number(profile?.rarestCatchDenominator || 0) > 0 ? "1 / " + Number(profile.rarestCatchDenominator).toLocaleString() : "—"}</strong></div>
             `;
