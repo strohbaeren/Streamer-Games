@@ -1879,3 +1879,16 @@ button {
 }
 .mutation-effect.mutation-just_ { border-color:#ff263f; box-shadow:0 0 11px rgba(255,38,63,.95); }
 @keyframes rainbow-mutation-glow { 0%,100% { filter:hue-rotate(0deg); } 50% { filter:hue-rotate(90deg); } }
+
+
+/* MUTATION VISUAL SHOWCASE (DEMO ONLY) */
+.mutation-showcase { margin-top: 24px; padding-top: 4px; border-top: 1px solid var(--border); }
+.mutation-showcase-note { margin: -5px 0 12px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.mutation-showcase-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(78px, auto); }
+.mutation-showcase-card { min-width: 0; display: flex; align-items: center; gap: 10px; }
+.mutation-showcase-card .collectible-details { min-width: 0; }
+.mutation-showcase-card .collectible-details strong { overflow-wrap: anywhere; }
+.mutation-showcase-card .collectible-details small { line-height: 1.35; }
+@media (min-width: 601px) {
+    .mutation-showcase-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
