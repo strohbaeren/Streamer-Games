@@ -66,18 +66,3 @@ test("activity feed scrolls its fixed window and preserves manual history positi
     assert.match(game, /activityWindow\.scrollTop = wasAtBottom/);
     assert.doesNotMatch(game, /activityList\.scrollTop = activityList\.scrollHeight/);
 });
-
-
-test("temporary mutation previews only appear in ca11meoskar collection data", () => {
-    const game = read("game.js");
-    const index = read("index.html");
-    const video = read("video_component.html");
-    assert.match(game, /TEMPORARY_PREVIEW_USERNAME = "ca11meoskar"/);
-    assert.match(game, /getTemporaryMutationPreviews\(profile\)/);
-    assert.match(game, /const collection = \[\.\.\.realCollection, \.\.\.previewCollection\]/);
-    for (const mutation of ["Golden", "Frozen", "Void", "Rainbow", "Celestial", "Corrupted", "Just_"]) {
-        assert.match(game, new RegExp('mutations: \\["' + mutation + '"\\]'));
-    }
-    assert.doesNotMatch(index, /mutation-showcase-grid|Mutation visual previews/);
-    assert.doesNotMatch(video, /mutation-showcase-grid|Mutation visual previews/);
-});
