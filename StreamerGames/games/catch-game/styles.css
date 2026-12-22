@@ -2367,7 +2367,7 @@ body {
 }
 @media (max-width: 600px) {
     .collection-grid {
-        grid-template-rows: repeat(4, 100px);
+        grid-template-rows: repeat(6, 100px);
     }
     .collectible-card {
         min-height: 100px;
